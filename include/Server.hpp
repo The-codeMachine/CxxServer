@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Database.hpp>
+#include <Session.hpp>
 
 #include <httplib.h>
 #include <nlohmann/json.hpp>
@@ -8,8 +9,6 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
-
-class Session;
 
 class Context {
 public:

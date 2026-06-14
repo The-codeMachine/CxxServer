@@ -19,7 +19,12 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="include\Middleware.hpp" />
+    <ClInclude Include="include\Route.hpp" />
     <ClInclude Include="include\Server.hpp" />
+    <ClInclude Include="include\Session.hpp" />
+    <ClInclude Include="include\TemplateEngine.hpp" />
+    <ClInclude Include="include\WebServer.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\server.cpp" />
