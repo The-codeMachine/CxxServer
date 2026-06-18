@@ -27,7 +27,9 @@
     <ClInclude Include="include\WebServer.hpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\database.cpp" />
     <ClCompile Include="src\server.cpp" />
+    <ClCompile Include="src\session.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

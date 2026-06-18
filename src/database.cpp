@@ -151,7 +151,7 @@ void Database::testDB() {
     try {
         std::cout << "Basic Database test\n";
 
-        Database db("localhost", 5432, "test_admin_edusync", "c00l_p@$s", "edusynctestdb", 16);
+        Database db("localhost", 5432, "test_admin_edusync", "c00l_p@$s", "edusynctestdb", 1);
 
         std::cout << "Health check: " << db.healthCheck() << "\n";
 
