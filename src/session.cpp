@@ -166,6 +166,8 @@ namespace Auth {
 	}
 
 	size_t SessionManager::cleanupExpiredSessions() {
+		std::unique_lock lock(_mutex);
+
 		for (auto it : _sessions) {
 			if (it.second->expired() || !it.second->valid())
 				if (!removeSession(it.first))
@@ -176,11 +178,61 @@ namespace Auth {
 	}
 
 	void SessionManager::clear() {
+		std::unique_lock lock(_mutex);
+
 		_sessions.clear();
 	}
 
 	size_t SessionManager::sessionCount() const noexcept {
+		std::shared_lock lock(_mutex);
+
 		return _sessions.size();
+	}
+
+	void SessionManager::load() {
+		std::unique_lock lock(_mutex);
+
+		DBResult res = _db.query("SELECT"
+			"primary_id,"
+			"inputted_id,"
+			"user_id,"
+			"valid,"
+			"EXTRACT(EPOCH FROM created_at)::BIGINT      AS created_at,"
+			"EXTRACT(EPOCH FROM last_accessed)::BIGINT   AS last_accessed,"
+			"EXTRACT(EPOCH FROM expires_at)::BIGINT      AS expires_at"
+			"FROM sessions;");
+
+		size_t size = res.size();
+		for (size_t i = 0; i < size; ++i) {
+			DBRow r = res[i];
+
+			// skip invalid sessions
+			if (!r.get<bool>(3))
+				continue;
+
+			// converts the session creation and expiration dates into TimePoints from uint64_t
+			TimePoint tC = std::chrono::system_clock::time_point(std::chrono::seconds(r.get<uint64_t>(4)));
+			TimePoint tE = std::chrono::system_clock::time_point(std::chrono::seconds(r.get<uint64_t>(5)));
+
+			Session session(r.get<std::string>(1), r.get<uint64_t>(2), tC, tE);
+			insertSession(session);
+		}
+	}
+
+	void SessionManager::save(const Session& session) const {
+		std::shared_lock lock(_mutex);
+
+		_db.execute("INSERT INTO sessions (inputted_id, user_id, valid, created_at, last_accessed, expires_at) VALUES"
+			"($1, $2, $3, to_timestamp($4::bigint), to_timestamp($5::bigint), to_timestamp($6::bigint));",
+			session.id(), session.userId(), session.valid(), session.createdAt(), session.lastAccessed(), session.expiresAt());
+	}
+
+	void SessionManager::saveAll() const {
+		std::shared_lock lock(_mutex);
+
+		for (auto it : _sessions) {
+			save(*it.second);
+		}
 	}
 
 } // namespace Auth

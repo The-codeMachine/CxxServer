@@ -149,7 +149,7 @@ namespace Auth {
     /// If you are saving/loading to/from the database it expects
     /// a table consisting of:
     /// "
-    /// CREATE TABLE access_sessions (
+    /// CREATE TABLE sessions (
     ///  primary_id BIGSERIAL PRIMARY KEY,
     ///  inputted_id VARCHAR(255) NOT NULL,
     ///  user_id BIGINT NOT NULL,
@@ -313,14 +313,14 @@ namespace Auth {
         ///
         /// </summary>
         /// <param name="session"></param>
-        void save(const Session& session);
+        void save(const Session& session) const;
 
         /// <summary>
         /// 
         /// Save all sessions.
         /// 
         /// </summary>
-        void saveAll();
+        void saveAll() const;
 
         // Statistics
 
