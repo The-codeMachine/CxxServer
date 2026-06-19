@@ -1,0 +1,186 @@
+#include <Session.hpp>
+
+#include <openssl/rand.h>
+
+namespace Auth {
+
+	Session::Session(const std::string& sessionId, uint64_t userId,
+		TimePoint createdAt, TimePoint expiresAt) : 
+		_session_id(sessionId), _user_id(userId), _created_at(createdAt), _expires_at(expiresAt) 
+	{}
+
+	const std::string& Session::id() const noexcept {
+		return _session_id;
+	}
+
+	uint64_t Session::userId() const noexcept {
+		return _user_id;
+	}
+
+	Session::TimePoint Session::createdAt() const noexcept {
+		return _created_at;
+	}
+
+	Session::TimePoint Session::lastAccessed() const noexcept {
+		return _last_accessed;
+	}
+
+	Session::TimePoint Session::expiresAt() const noexcept {
+		return _expires_at;
+	}
+
+	bool Session::valid() const noexcept {
+		return _valid;
+	}
+
+	bool Session::expired() const noexcept {
+		return std::chrono::system_clock::now() >= _expires_at;
+	}
+
+	void Session::touch() {
+		_last_accessed = std::chrono::system_clock::now();
+	}
+
+	void Session::invalidate() {
+		touch();
+		_valid = false;
+
+		OPENSSL_cleanse(_session_id.data(), _session_id.size());
+	}
+
+	SessionManager::SessionManager(Database& db) : _db(db) {}
+
+	std::string SessionManager::_generate_session_id() const {
+		unsigned char buff[32];
+
+		if (RAND_bytes(buff, 32) != 1)
+			throw std::runtime_error("Failed to generate random bytes");
+
+		return reinterpret_cast<char*>(buff);
+	}
+
+	bool SessionManager::_is_expired(const Session& session) const {
+		return session.expired();
+	}
+
+	std::string SessionManager::createSession(uint64_t userId, std::chrono::seconds lifetime) {
+		std::string id = _generate_session_id();
+
+		while (contains(id)) {
+			id = _generate_session_id();
+		}
+
+		TimePoint now = std::chrono::system_clock::now();
+		Session session(id, userId, now, now + lifetime);
+
+		std::unique_lock lock(_mutex);
+
+		_sessions[id] = std::make_shared<Session>(session);
+
+		return id;
+	}
+
+	void SessionManager::insertSession(const Session& session) {
+		std::string id = session.id();
+		
+		std::unique_lock lock(_mutex);
+
+		if (contains(id))
+			return;
+
+		_sessions[id] = std::make_shared<Session>(session);
+	}
+
+	std::shared_ptr<Session> SessionManager::authenticate(const std::string& sessionId) {
+		std::shared_lock lock(_mutex);
+
+		auto it = _sessions.find(sessionId);
+		if (it == _sessions.end()) 
+			return nullptr;
+
+		std::shared_ptr<Session> session = it->second;
+
+		if (!session->valid() || session->expired())
+			return nullptr;
+
+		return session;
+	}
+
+	const std::shared_ptr<Session> SessionManager::authenticate(const std::string& sessionId) const {
+		return const_cast<SessionManager*>(this)->authenticate(sessionId);
+	}
+
+	bool SessionManager::contains(const std::string& sessionId) const {
+		std::shared_lock lock(_mutex);
+
+		if (_sessions.find(sessionId) == _sessions.end())
+			return false;
+
+		return true;
+	}
+
+	std::optional<Session> SessionManager::getSession(const std::string& sessionId) const {
+		std::shared_lock lock(_mutex);
+
+		std::shared_ptr<Session> session = authenticate(sessionId);
+
+		if (session == nullptr)
+			return std::nullopt;
+
+		return *session;
+	}
+
+	bool SessionManager::invalidateSession(const std::string& sessionId) {
+		std::unique_lock lock(_mutex);
+		
+		auto it = _sessions.find(sessionId);
+		if (it == _sessions.end())
+			return false;
+
+		it->second->invalidate();
+		return true;
+	}
+
+	size_t SessionManager::invalidateUserSessions(uint64_t userId) {
+		std::unique_lock lock(_mutex);
+
+		for (auto it : _sessions) {
+			if (it.second->userId() != userId)
+				continue;
+
+			it.second->invalidate();
+			return 0;
+		}
+
+		return 1;
+	}
+
+	bool SessionManager::removeSession(const std::string& sessionId) {
+		std::unique_lock lock(_mutex);
+
+		if (!contains(sessionId))
+			return false;
+
+		_sessions.erase(sessionId);
+		return true;
+	}
+
+	size_t SessionManager::cleanupExpiredSessions() {
+		for (auto it : _sessions) {
+			if (it.second->expired() || !it.second->valid())
+				if (!removeSession(it.first))
+					return 1;
+		}
+
+		return 0;
+	}
+
+	void SessionManager::clear() {
+		_sessions.clear();
+	}
+
+	size_t SessionManager::sessionCount() const noexcept {
+		return _sessions.size();
+	}
+
+} // namespace Auth

@@ -33,7 +33,7 @@ namespace Auth {
 
         Session() = default;
 
-        Session(std::string sessionId, uint64_t userId,
+        Session(const std::string& sessionId, uint64_t userId,
             TimePoint createdAt, TimePoint expiresAt);
 
         Session(const Session&) = default;
@@ -215,7 +215,7 @@ namespace Auth {
         /// </summary>
         /// <param name="sessionId"></param>
         /// <returns>A session pointer if authenticated</returns>
-        Session* authenticate(const std::string& sessionId);
+        std::shared_ptr<Session> authenticate(const std::string& sessionId);
 
         /// <summary>
         /// 
@@ -229,7 +229,7 @@ namespace Auth {
         /// </summary>
         /// <param name="sessionId"></param>
         /// <returns>A read only session pointer if authenticated</returns>
-        const Session* authenticate(const std::string& sessionId) const;
+        const std::shared_ptr<Session> authenticate(const std::string& sessionId) const;
 
         // Lookup
 
@@ -300,7 +300,6 @@ namespace Auth {
 
         // Persistence
 
-        
         /// <summary>
         /// 
         /// Load sessions from database.
@@ -308,7 +307,6 @@ namespace Auth {
         /// </summary>
         void load();
 
-        
         /// <summary>
         /// 
         /// Save a specific session.
@@ -317,7 +315,6 @@ namespace Auth {
         /// <param name="session"></param>
         void save(const Session& session);
 
-        
         /// <summary>
         /// 
         /// Save all sessions.
@@ -347,7 +344,7 @@ namespace Auth {
 
         mutable std::shared_mutex _mutex;
 
-        std::unordered_map<std::string, Session> _sessions;
+        std::unordered_map<std::string, std::shared_ptr<Session>> _sessions;
     };
 
 } // namespace Auth
