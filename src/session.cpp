@@ -60,13 +60,59 @@ namespace Auth {
 
 	SessionManager::SessionManager(Database& db) : _db(db) {}
 
-	std::string SessionManager::_generate_session_id() const {
-		unsigned char buff[32];
+	std::string SessionManager::_base64url_encode(const uint8_t* data, size_t length) {
+		static constexpr char alphabet[] =
+			"ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+			"abcdefghijklmnopqrstuvwxyz"
+			"0123456789-_";
 
-		if (RAND_bytes(buff, 32) != 1)
-			throw std::runtime_error("Failed to generate random bytes");
+		std::string out;
+		out.reserve(((length + 2) / 3) * 4);
 
-		return reinterpret_cast<char*>(buff);
+		size_t i = 0;
+		while (i + 3 <= length) {
+			const std::uint32_t value =
+				(static_cast<std::uint32_t>(data[i]) << 16) |
+				(static_cast<std::uint32_t>(data[i + 1]) << 8) |
+				static_cast<std::uint32_t>(data[i + 2]);
+
+			out.push_back(alphabet[(value >> 18) & 0x3F]);
+			out.push_back(alphabet[(value >> 12) & 0x3F]);
+			out.push_back(alphabet[(value >> 6) & 0x3F]);
+			out.push_back(alphabet[value & 0x3F]);
+
+			i += 3;
+		}
+
+		const size_t remaining = length - i;
+
+		if (remaining == 1) {
+			const std::uint32_t value =
+				static_cast<std::uint32_t>(data[i]) << 16;
+
+			out.push_back(alphabet[(value >> 18) & 0x3F]);
+			out.push_back(alphabet[(value >> 12) & 0x3F]);
+		}
+		else if (remaining == 2) {
+			const std::uint32_t value =
+				(static_cast<std::uint32_t>(data[i]) << 16) |
+				(static_cast<std::uint32_t>(data[i + 1]) << 8);
+
+			out.push_back(alphabet[(value >> 18) & 0x3F]);
+			out.push_back(alphabet[(value >> 12) & 0x3F]);
+			out.push_back(alphabet[(value >> 6) & 0x3F]);
+		}
+
+		return out;
+	}
+
+	std::string SessionManager::_generate_session_id() {
+		std::array<uint8_t, 32> randomBytes{};
+
+		if (RAND_bytes(randomBytes.data(), static_cast<int>(randomBytes.size())) != 1)
+			throw std::runtime_error("OpenSSL RAND_bytes failed");
+
+		return _base64url_encode(randomBytes.data(), randomBytes.size());
 	}
 
 	bool SessionManager::_is_expired(const Session& session) const {
@@ -91,13 +137,13 @@ namespace Auth {
 	}
 
 	void SessionManager::insertSession(const Session& session) {
-		std::string id = session.id();
-		
+		std::cout << "id: " << "\n";
 		std::unique_lock lock(_mutex);
 
-		if (contains(id))
+		std::string id = session.id();
+		if (_sessions.find(id) != _sessions.end())
 			return;
-
+		std::cout << "inserting\n";
 		_sessions[id] = std::make_shared<Session>(session);
 	}
 
@@ -170,10 +216,13 @@ namespace Auth {
 	bool SessionManager::removeSession(const std::string& sessionId) {
 		std::unique_lock lock(_mutex);
 
-		if (!contains(sessionId))
+		// Avoid calling contains() while holding the lock to prevent
+		// re-acquiring the mutex.
+		auto it = _sessions.find(sessionId);
+		if (it == _sessions.end())
 			return false;
 
-		_sessions.erase(sessionId);
+		_sessions.erase(it);
 		return true;
 	}
 
@@ -182,10 +231,22 @@ namespace Auth {
 
 		size_t count = 0;
 
-		for (auto it : _sessions) {
-			if (it.second->expired() || !it.second->valid())
-				if (removeSession(it.first))
-					count++;
+		// Collect ids to remove first to avoid modifying the map while
+		// iterating and to avoid re-locking the mutex via removeSession.
+		std::vector<std::string> toRemove;
+		toRemove.reserve(_sessions.size());
+
+		for (const auto& entry : _sessions) {
+			if (entry.second->expired() || !entry.second->valid())
+				toRemove.push_back(entry.first);
+		}
+
+		for (const auto& id : toRemove) {
+			auto it = _sessions.find(id);
+			if (it != _sessions.end()) {
+				_sessions.erase(it);
+				count++;
+			}
 		}
 
 		return count;
@@ -204,20 +265,21 @@ namespace Auth {
 	}
 
 	void SessionManager::load() {
-		std::unique_lock lock(_mutex);
-
-		DBResult res = _db.query("SELECT"
-			"primary_id,"
-			"inputted_id,"
-			"user_id,"
-			"valid,"
-			"EXTRACT(EPOCH FROM created_at)::BIGINT      AS created_at,"
-			"EXTRACT(EPOCH FROM last_accessed)::BIGINT   AS last_accessed,"
-			"EXTRACT(EPOCH FROM expires_at)::BIGINT      AS expires_at"
+		DBResult res = _db.query("SELECT "
+			"primary_id, "
+			"inputted_id, "
+			"user_id, "
+			"valid, "
+			"EXTRACT(EPOCH FROM created_at)::BIGINT      AS created_at, "
+			"EXTRACT(EPOCH FROM last_accessed)::BIGINT   AS last_accessed, "
+			"EXTRACT(EPOCH FROM expires_at)::BIGINT      AS expires_at "
 			"FROM sessions;");
 
 		size_t size = res.size();
+		std::cout << size << "\n\n";
 		for (size_t i = 0; i < size; ++i) {
+			std::cout << i << "\n";
+			
 			DBRow r = res[i];
 
 			// converts the session creation and expiration dates into TimePoints from uint64_t
@@ -225,6 +287,12 @@ namespace Auth {
 			TimePoint tL = std::chrono::system_clock::time_point(std::chrono::seconds(r.get<uint64_t>(5)));
 			TimePoint tE = std::chrono::system_clock::time_point(std::chrono::seconds(r.get<uint64_t>(6)));
 
+			std::cout << r.get<std::string>(1) << "\n";
+			std::cout << r.get<uint64_t>(2) << "\n";
+			std::cout << tC << "\n";
+			std::cout << tL << "\n";
+			std::cout << tE << "\n";
+			std::cout << r.get<bool>(3) << "\n";
 
 			Session session(r.get<std::string>(1), r.get<uint64_t>(2), tC, tL, tE, r.get<bool>(3));
 			insertSession(session);

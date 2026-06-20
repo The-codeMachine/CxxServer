@@ -339,7 +339,24 @@ namespace Auth {
     private:
         // Internal Helpers
 
-        std::string _generate_session_id() const;
+        /// <summary>
+        /// 
+        /// Converts a number of random bytes into ASCII values.
+        /// This allows for UTF-8 sequences out of random bytes. 
+        /// 
+        /// </summary>
+        /// <param name="data"></param>
+        /// <param name="length"></param>
+        /// <returns>A string containing 32 ASCII characters</returns>
+        static std::string _base64url_encode(const uint8_t* data, size_t length);
+
+        /// <summary>
+        /// 
+        /// Generates random bytes then returns it in ASCII form. 
+        /// 
+        /// </summary>
+        /// <returns>A random string of ASCII values</returns>
+        static std::string _generate_session_id();
 
         bool _is_expired(const Session& session) const;
 
