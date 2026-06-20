@@ -2,6 +2,8 @@
 
 #include <openssl/rand.h>
 
+#include <iostream>
+
 namespace Auth {
 
 	Session::Session(const std::string& sessionId, uint64_t userId, TimePoint expiresAt) :
@@ -232,9 +234,13 @@ namespace Auth {
 	void SessionManager::save(const Session& session) const {
 		std::shared_lock lock(_mutex);
 
+		uint64_t tC = std::chrono::duration_cast<std::chrono::seconds>(session.createdAt().time_since_epoch()).count();
+		uint64_t tL = std::chrono::duration_cast<std::chrono::seconds>(session.lastAccessed().time_since_epoch()).count();
+		uint64_t tE = std::chrono::duration_cast<std::chrono::seconds>(session.expiresAt().time_since_epoch()).count();
+
 		_db.execute("INSERT INTO sessions (inputted_id, user_id, valid, created_at, last_accessed, expires_at) VALUES"
 			"($1, $2, $3, to_timestamp($4::bigint), to_timestamp($5::bigint), to_timestamp($6::bigint));",
-			session.id(), session.userId(), session.valid(), session.createdAt(), session.lastAccessed(), session.expiresAt());
+			session.id(), session.userId(), session.valid(), tC, tL, tE);
 	}
 
 	void SessionManager::saveAll() const {
@@ -243,6 +249,37 @@ namespace Auth {
 		for (auto it : _sessions) {
 			save(*it.second);
 		}
+	}
+
+	void SessionManager::testSessions() {
+		std::cout << "Session test\n";
+
+		try {
+			Database db("localhost", 5432, "test_admin_edusync", "c00l_p@$s", "edusynctestdb", 1);
+			SessionManager mng(db);
+
+			auto id = mng.createSession(1);
+			auto session = mng.authenticate(id);
+
+			std::cout << "Session id: " << id << "\n";
+			std::cout << "Session user_id: " << std::to_string(session->userId()) << "\n\n";
+
+			mng.saveAll();
+			mng.clear();
+
+			std::cout << "Cleared sessions\n\n";
+
+			mng.load();
+
+			auto s = mng.authenticate(id);
+			std::cout << "Loaded Session id: " << id << "\n";
+			std::cout << "Loaded Session user_id: " << std::to_string(session->userId()) << "\n";
+		}
+		catch (const std::exception& e) {
+			std::cout << "Error occurred: " << e.what() << "\n";
+		}
+
+		std::cout << "Session test success\n";
 	}
 
 } // namespace Auth

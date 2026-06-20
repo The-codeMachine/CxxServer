@@ -334,6 +334,8 @@ namespace Auth {
         /// <returns>The number of valid sessions</returns>
         size_t sessionCount() const noexcept;
 
+        static void testSessions();
+
     private:
         // Internal Helpers
 
