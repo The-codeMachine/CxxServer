@@ -4,10 +4,18 @@
 
 namespace Auth {
 
+	Session::Session(const std::string& sessionId, uint64_t userId, TimePoint expiresAt) :
+		_session_id(sessionId), _user_id(userId), _expires_at(expiresAt) 
+	{
+		_created_at = std::chrono::system_clock::now();
+		touch();
+	}
+
 	Session::Session(const std::string& sessionId, uint64_t userId,
-		TimePoint createdAt, TimePoint expiresAt) : 
-		_session_id(sessionId), _user_id(userId), _created_at(createdAt), _expires_at(expiresAt) 
-	{}
+		TimePoint createdAt, TimePoint lastAccessed,
+		TimePoint expiresAt, bool valid) : _session_id(sessionId),
+		_user_id(userId), _created_at(createdAt), _last_accessed(lastAccessed),
+		_expires_at(expiresAt), _valid(valid) {}
 
 	const std::string& Session::id() const noexcept {
 		return _session_id;
@@ -17,15 +25,15 @@ namespace Auth {
 		return _user_id;
 	}
 
-	Session::TimePoint Session::createdAt() const noexcept {
+	TimePoint Session::createdAt() const noexcept {
 		return _created_at;
 	}
 
-	Session::TimePoint Session::lastAccessed() const noexcept {
+	TimePoint Session::lastAccessed() const noexcept {
 		return _last_accessed;
 	}
 
-	Session::TimePoint Session::expiresAt() const noexcept {
+	TimePoint Session::expiresAt() const noexcept {
 		return _expires_at;
 	}
 
@@ -71,7 +79,7 @@ namespace Auth {
 		}
 
 		TimePoint now = std::chrono::system_clock::now();
-		Session session(id, userId, now, now + lifetime);
+		Session session(id, userId, now + lifetime);
 
 		std::unique_lock lock(_mutex);
 
@@ -144,15 +152,17 @@ namespace Auth {
 	size_t SessionManager::invalidateUserSessions(uint64_t userId) {
 		std::unique_lock lock(_mutex);
 
+		size_t count = 0;
+
 		for (auto it : _sessions) {
 			if (it.second->userId() != userId)
 				continue;
 
 			it.second->invalidate();
-			return 0;
+			count++;
 		}
 
-		return 1;
+		return count;
 	}
 
 	bool SessionManager::removeSession(const std::string& sessionId) {
@@ -168,13 +178,15 @@ namespace Auth {
 	size_t SessionManager::cleanupExpiredSessions() {
 		std::unique_lock lock(_mutex);
 
+		size_t count = 0;
+
 		for (auto it : _sessions) {
 			if (it.second->expired() || !it.second->valid())
-				if (!removeSession(it.first))
-					return 1;
+				if (removeSession(it.first))
+					count++;
 		}
 
-		return 0;
+		return count;
 	}
 
 	void SessionManager::clear() {
@@ -206,15 +218,13 @@ namespace Auth {
 		for (size_t i = 0; i < size; ++i) {
 			DBRow r = res[i];
 
-			// skip invalid sessions
-			if (!r.get<bool>(3))
-				continue;
-
 			// converts the session creation and expiration dates into TimePoints from uint64_t
 			TimePoint tC = std::chrono::system_clock::time_point(std::chrono::seconds(r.get<uint64_t>(4)));
-			TimePoint tE = std::chrono::system_clock::time_point(std::chrono::seconds(r.get<uint64_t>(5)));
+			TimePoint tL = std::chrono::system_clock::time_point(std::chrono::seconds(r.get<uint64_t>(5)));
+			TimePoint tE = std::chrono::system_clock::time_point(std::chrono::seconds(r.get<uint64_t>(6)));
 
-			Session session(r.get<std::string>(1), r.get<uint64_t>(2), tC, tE);
+
+			Session session(r.get<std::string>(1), r.get<uint64_t>(2), tC, tL, tE, r.get<bool>(3));
 			insertSession(session);
 		}
 	}

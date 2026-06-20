@@ -11,6 +11,8 @@
 
 namespace Auth {
 
+    using TimePoint = std::chrono::system_clock::time_point;
+
     /// <summary>
     /// 
     /// This handles the Session information. It is moveable
@@ -29,12 +31,14 @@ namespace Auth {
     /// </summary>
     class Session {
     public:
-        using TimePoint = std::chrono::system_clock::time_point;
 
         Session() = default;
 
         Session(const std::string& sessionId, uint64_t userId,
-            TimePoint createdAt, TimePoint expiresAt);
+            TimePoint expiresAt);
+        Session(const std::string& sessionId, uint64_t userId,
+            TimePoint createdAt, TimePoint lastAccessed, 
+            TimePoint expiresAt, bool valid);
 
         Session(const Session&) = default;
         Session& operator=(const Session&) = default;
@@ -163,8 +167,6 @@ namespace Auth {
     /// </summary>
     class SessionManager {
     public:
-        using TimePoint = std::chrono::system_clock::time_point;
-
         explicit SessionManager(Database& db);
 
         SessionManager(const SessionManager&) = delete;
