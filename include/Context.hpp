@@ -25,30 +25,172 @@ class Context {
 	Context(const httplib::Request& req, httplib::Response& res, 
 		Database& db, Auth::SessionManager& mng);
 
+	/// <summary>
+	/// 
+	/// Gets the method of the context. 
+	/// 
+	/// </summary>
+	/// <returns>The context's method</returns>
 	[[nodiscard]] const std::string& method() const;
+
+	/// <summary>
+	/// 
+	/// Gets the path of the context. 
+	/// 
+	/// </summary>
+	/// <returns>The context's path</returns>
 	[[nodiscard]] const std::string& path() const;
 
+	/// <summary>
+	/// 
+	/// Gets a header of the context. 
+	/// Returns null if there is no header
+	/// with that name. 
+	/// 
+	/// </summary>
+	/// <param name="name"></param>
+	/// <returns>A header of the context</returns>
 	[[nodiscard]] std::optional<std::string> header(std::string_view name) const;
+
+	/// <summary>
+	/// 
+	/// Gets a cookie of the context. 
+	/// Returns null if there is no cookie
+	/// with that name. 
+	/// 
+	/// </summary>
+	/// <param name="name"></param>
+	/// <returns>A cookie of the context</returns>
 	[[nodiscard]] std::optional<std::string> cookie(std::string_view name) const;
+
+	/// <summary>
+	/// 
+	/// Gets a query of the context. 
+	/// Returns null if there is no query
+	/// with that name. 
+	/// 
+	/// </summary>
+	/// <param name="name"></param>
+	/// <returns>A query of the context</returns>
 	[[nodiscard]] std::optional<std::string> query(std::string_view name) const;
+
+	/// <summary>
+	/// 
+	/// Gets a param of the context. 
+	/// Returns null if there is no param
+	/// with that name. 
+	/// 
+	/// </summary>
+	/// <param name="name"></param>
+	/// <returns>A param of the context</returns>
 	[[nodiscard]] std::optional<std::string> param(std::string_view name) const;
 
+	/// <summary>
+	/// 
+	/// Gets the body as a string. 
+	/// 
+	/// </summary>
+	/// <returns>The context's body as a string</returns>
 	[[nodiscard]] const std::string& body() const;
+
+	/// <summary>
+	/// 
+	/// Gets the body as JSON. 
+	/// 
+	/// </summary>
+	/// <returns>The context's body as JSON</returns>
 	[[nodiscard]] nlohmann::json jsonBody() const;
 
+	/// <summary>
+	/// 
+	/// Sends JSON to the client. 
+	/// 
+	/// </summary>
+	/// <param name="statusCode"></param>
+	/// <param name="body"></param>
 	void json(int statusCode, const nlohmann::json& body);
+
+	/// <summary>
+	/// 
+	/// Sends text to the client. 
+	/// 
+	/// </summary>
+	/// <param name="statusCode"></param>
+	/// <param name="body"></param>
 	void text(int statusCode, std::string_view body);
+
+	/// <summary>
+	/// 
+	/// Sends HTML to the client. 
+	/// 
+	/// </summary>
+	/// <param name="statusCode"></param>
+	/// <param name="body"></param>
 	void html(int statusCode, std::string_view body);
+
+	/// <summary>
+	/// 
+	/// Redirects the client. 
+	/// 
+	/// </summary>
+	/// <param name="statusCode"></param>
+	/// <param name="body"></param>
 	void redirect(std::string_view location, int statusCode = 302);
 
+	/// <summary>
+	/// 
+	/// Sets a header for the context. 
+	/// 
+	/// </summary>
+	/// <param name="name"></param>
+	/// <param name="value"></param>
 	void setHeader(std::string_view name, std::string_view value);
+
+	/// <summary>
+	/// 
+	/// Sets a cookie for the header. 
+	/// 
+	/// </summary>
+	/// <param name="cookie"></param>
 	void setCookie(const CookieOptions& cookie);
+
+	/// <summary>
+	/// 
+	/// Clears a cookie from context. 
+	/// 
+	/// </summary>
+	/// <param name="name"></param>
 	void clearCookie(std::string_view name);
 
+	/// <summary>
+	/// 
+	/// Gets the database reference. 
+	/// 
+	/// </summary>
+	/// <returns></returns>
 	[[nodiscard]] Database& db() noexcept;
 
+	/// <summary>
+	/// 
+	/// Gets the session of the context. 
+	/// 
+	/// </summary>
+	/// <returns></returns>
 	[[nodiscard]] std::shared_ptr<Auth::Session> session() const;
+
+	/// <summary>
+	/// 
+	/// Sets the session for the context
+	/// 
+	/// </summary>
+	/// <param name="session"></param>
 	void setSession(std::shared_ptr<Auth::Session> session);
+
+	/// <summary>
+	/// 
+	/// Destroys the session within the context. 
+	/// 
+	/// </summary>
 	void destroySession();
 
 	[[nodiscard]] bool responded() const noexcept;

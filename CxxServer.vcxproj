@@ -28,6 +28,7 @@
     <ClInclude Include="include\WebServer.hpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\context.cpp" />
     <ClCompile Include="src\database.cpp" />
     <ClCompile Include="src\server.cpp" />
     <ClCompile Include="src\session.cpp" />
