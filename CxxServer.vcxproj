@@ -19,9 +19,10 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="include\CookieOptions.hpp" />
     <ClInclude Include="include\Middleware.hpp" />
     <ClInclude Include="include\Route.hpp" />
-    <ClInclude Include="include\Server.hpp" />
+    <ClInclude Include="include\Context.hpp" />
     <ClInclude Include="include\Session.hpp" />
     <ClInclude Include="include\TemplateEngine.hpp" />
     <ClInclude Include="include\WebServer.hpp" />

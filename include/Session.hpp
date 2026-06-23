@@ -56,7 +56,7 @@ namespace Auth {
         /// 
         /// </summary>
         /// <returns>The unique token</returns>
-        const std::string& id() const noexcept;
+        [[nodiscard]] const std::string& id() const noexcept;
 
         /// <summary>
         /// 
@@ -64,7 +64,7 @@ namespace Auth {
         /// 
         /// </summary>
         /// <returns>The userId corresponding to this Session</returns>
-        uint64_t userId() const noexcept;
+        [[nodiscard]] uint64_t userId() const noexcept;
 
         /// <summary>
         /// 
@@ -72,7 +72,7 @@ namespace Auth {
         /// 
         /// </summary>
         /// <returns>The creation time of the session</returns>
-        TimePoint createdAt() const noexcept;
+        [[nodiscard]] TimePoint createdAt() const noexcept;
 
         /// <summary>
         /// 
@@ -80,7 +80,7 @@ namespace Auth {
         /// 
         /// </summary>
         /// <returns>The last access time</returns>
-        TimePoint lastAccessed() const noexcept;
+        [[nodiscard]] TimePoint lastAccessed() const noexcept;
 
         /// <summary>
         /// 
@@ -88,7 +88,7 @@ namespace Auth {
         /// 
         /// </summary>
         /// <returns>The expiration time</returns>
-        TimePoint expiresAt() const noexcept;
+        [[nodiscard]] TimePoint expiresAt() const noexcept;
 
         /// <summary>
         /// 
@@ -96,7 +96,7 @@ namespace Auth {
         /// 
         /// </summary>
         /// <returns>If the session is valid</returns>
-        bool valid() const noexcept;
+        [[nodiscard]] bool valid() const noexcept;
 
         /// <summary>
         /// 
@@ -104,7 +104,7 @@ namespace Auth {
         /// 
         /// </summary>
         /// <returns>Whether the session is expired</returns>
-        bool expired() const noexcept;
+        [[nodiscard]] bool expired() const noexcept;
 
         /// <summary>
         /// 
@@ -243,7 +243,7 @@ namespace Auth {
         /// </summary>
         /// <param name="sessionId"></param>
         /// <returns>True if sessions has a valid session at sessionId</returns>
-        bool contains(const std::string& sessionId) const;
+        [[nodiscard]] bool contains(const std::string& sessionId) const;
 
         /// <summary>
         /// 
@@ -252,7 +252,7 @@ namespace Auth {
         /// </summary>
         /// <param name="sessionId"></param>
         /// <returns>A session or nullopt depending if it is valid, or exists. </returns>
-        std::optional<Session> getSession(const std::string& sessionId) const;
+        [[nodiscard]] std::optional<Session> getSession(const std::string& sessionId) const;
 
         // Deletion / Logout
 

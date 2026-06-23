@@ -1,97 +1,68 @@
 #pragma once
 
-#include <Database.hpp>
-#include <Session.hpp>
+#include <CookieOptions.hpp>
 
 #include <httplib.h>
 #include <nlohmann/json.hpp>
 
-#include <memory>
-#include <string>
-#include <unordered_map>
-
+/// <summary>
+/// 
+/// This is the object passed through ever route handler,
+/// and middleware function. It handles the httplib::Request
+/// and response objects. It allows for Json parsing, and 
+/// getting. Operations include:
+///  - Construction
+///  - Getting (method, path, header, cookie, query, etc.)
+///  - Sending data (json, text, html, or redirect)
+///  - Setting (header, cookie)
+///  - Clearing a cookie
+///  - Getting the database reference
+///  - Getting/Setting/Destroying a session
+///  - Checking if they have responded yet
+/// 
+/// </summary>
 class Context {
-public:
-	Context(httplib::Request& req, httplib::Response& res, Database* database);
+	Context(const httplib::Request& req, httplib::Response& res, 
+		Database& db, Auth::SessionManager& mng);
 
-	// Request/Response
+	[[nodiscard]] const std::string& method() const;
+	[[nodiscard]] const std::string& path() const;
 
-	const httplib::Request& request() const noexcept;
-	httplib::Request& request() noexcept;
+	[[nodiscard]] std::optional<std::string> header(std::string_view name) const;
+	[[nodiscard]] std::optional<std::string> cookie(std::string_view name) const;
+	[[nodiscard]] std::optional<std::string> query(std::string_view name) const;
+	[[nodiscard]] std::optional<std::string> param(std::string_view name) const;
 
-	const httplib::Response& response() const noexcept;
-	httplib::Response& response() noexcept;
+	[[nodiscard]] const std::string& body() const;
+	[[nodiscard]] nlohmann::json jsonBody() const;
 
-	// Param
+	void json(int statusCode, const nlohmann::json& body);
+	void text(int statusCode, std::string_view body);
+	void html(int statusCode, std::string_view body);
+	void redirect(std::string_view location, int statusCode = 302);
 
-	bool hasParam(const std::string& name) const;
+	void setHeader(std::string_view name, std::string_view value);
+	void setCookie(const CookieOptions& cookie);
+	void clearCookie(std::string_view name);
 
-	std::string param(const std::string& name) const;
+	[[nodiscard]] Database& db() noexcept;
 
-	template<typename T>
-	T param(const std::string& name) const {
+	[[nodiscard]] std::shared_ptr<Auth::Session> session() const;
+	void setSession(std::shared_ptr<Auth::Session> session);
+	void destroySession();
 
-	}
-
-	// Query 
-
-	bool hasQuery(const std::string& name) const;
-
-	std::string query(const std::string& name) const;
-
-	template<typename T>
-	T query(const std::string& name) const {
-
-	}
-
-	template<typename T>
-	T query(const std::string& name, const T& defaultValue) const {
-
-	}
-
-	// Headers 
-	
-	bool hasHeader(const std::string& name) const;
-
-	std::string header(const std::string& name) const;
-
-	// Cookies
-
-	bool hasCookie(const std::string& name) const;
-
-	std::string cookie(const std::string& name) const;
-
-	void setCookie(const std::string& name, const std::string& value);
-
-	// Body
-
-	const std::string& body() const noexcept;
-	
-	nlohmann::json jsonBody() const;
-
-	// Responses
-
-	void text(const std::string& content, int status = 200);
-	void html(const std::string& content, int status = 200);
-	void json(const nlohmann::json& content, int status = 200);
-	void redirect(const std::string& content, int status = 302);
-
-	void status(int code);
-
-	// Session
-
-	Session& session();
-
-	// Database
-
-	Database& db();
+	[[nodiscard]] bool responded() const noexcept;
 
 private:
-	httplib::Request* _request;
-	httplib::Response* _response;
+	const httplib::Request& _request;
+	httplib::Response& _response;
 
-	Database* _database;
+	Database& _db;
+	Auth::SessionManager& _manager;
 
-	std::unordered_map<std::string, std::string> _params;
+	std::unordered_map<std::string, std::string> _route_params;
+
+	std::shared_ptr<Auth::Session> _session;
+	bool _sent = false;
 
 };

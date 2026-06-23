@@ -15,7 +15,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="include\Server.hpp">
+    <ClInclude Include="include\Context.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\Session.hpp">
@@ -31,6 +31,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\WebServer.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\CookieOptions.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
