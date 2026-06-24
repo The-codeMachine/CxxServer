@@ -5,6 +5,8 @@
 #include <httplib.h>
 #include <nlohmann/json.hpp>
 
+#include <unordered_map>
+
 /// <summary>
 /// 
 /// This is the object passed through ever route handler,
@@ -196,6 +198,32 @@ class Context {
 	[[nodiscard]] bool responded() const noexcept;
 
 private:
+
+	/// <summary>
+	/// 
+	/// Parses the cookie header (name=value;name=value). Into
+	/// an unordered_map (string, string) organized by name
+	/// value. 
+	/// 
+	/// </summary>
+	/// <param name="cookies"></param>
+	/// <returns>An unordered_map organized by name value</returns>
+	[[nodiscard]] static std::unordered_map<std::string, std::string>
+		_parse_cookies(const std::string& cookies);
+	
+	/// <summary>
+	/// 
+	/// Sets the content, and status code for the response object.
+	/// It also makes sure _responded is not true, and sets it
+	/// true after. 
+	/// 
+	/// </summary>
+	/// <param name="statusCode"></param>
+	/// <param name="body"></param>
+	/// <param name="content_type"></param>
+	void _set_content(int statusCode, const std::string& body, const std::string& content_type);
+
+private:
 	const httplib::Request& _request;
 	httplib::Response& _response;
 
@@ -205,6 +233,6 @@ private:
 	std::unordered_map<std::string, std::string> _route_params;
 
 	std::shared_ptr<Auth::Session> _session;
-	bool _sent = false;
+	bool _responded = false;
 
 };
