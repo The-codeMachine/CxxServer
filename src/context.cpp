@@ -3,7 +3,7 @@
 #include <sstream>
 
 Context::Context(const httplib::Request& req, httplib::Response& res,
-	Database& db, Auth::SessionManager& mng) : _request(req), _response(res),
+	Database* db, Auth::SessionManager& mng) : _request(req), _response(res),
 	_db(db), _manager(mng) { }
 
 std::unordered_map<std::string, std::string> 
@@ -107,4 +107,78 @@ void Context::redirect(std::string_view location, int statusCode) {
 		throw std::logic_error("Response has already been prepared");
 
 	_response.set_redirect(std::string(location), statusCode);
+}
+
+void Context::setHeader(std::string_view name, std::string_view body) {
+	_response.set_header(std::string(name), std::string(body));
+}
+
+void Context::setCookie(const CookieOptions& cookie) {
+	if (cookie.path() != _request.path || cookie.domain() != header("Host"))
+		return;
+	
+	std::string cookiesS;
+	cookiesS += cookie.name() + "=" + cookie.value();
+
+	if (cookie.secure())
+		cookiesS += "; Secure";
+
+	if (cookie.httpOnly())
+		cookiesS += "; HttpOnly";
+
+	switch (cookie.sameSite()) {
+	case SameSite::None: 
+		cookiesS += "; SameSite=None";
+		break;
+	case SameSite::Lax:
+		cookiesS += "; SameSite=Lax";
+		break;
+	case SameSite::Strict:
+		cookiesS += "; SameSite=Strict";
+		break;
+	}
+
+	auto expiration = cookie.expiresAt();
+	if (expiration.has_value())
+		cookiesS += "; Expires=" + Auth::formatToGMT(expiration.value());
+
+	auto maxAge = cookie.maxAge();
+	if (maxAge.has_value())
+		cookiesS += "; MaxAge=" + maxAge.value().count();
+	
+	setHeader("Set-Cookie", cookiesS);
+}
+
+void Context::clearCookie(std::string_view name) {
+	CookieOptions cookie(std::string(name), "");
+	
+	setCookie(cookie);
+}
+
+Database& Context::db() noexcept {
+	return *_db;
+}
+
+std::shared_ptr<Auth::Session> Context::session() const {
+	return _session;
+}
+
+void Context::setSession(std::shared_ptr<Auth::Session> session) {
+	destroySession();
+
+	_session = session;
+}
+
+void Context::destroySession() {
+	if (!_session)
+		return;
+
+	_manager.invalidateSession(_session->id());
+
+	clearCookie("session");
+	_session.reset();
+}
+
+bool Context::responded() const noexcept {
+	return _responded;
 }

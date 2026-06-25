@@ -6,6 +6,22 @@
 
 namespace Auth {
 
+	std::string formatToGMT(const TimePoint& tm) {
+		std::time_t time = std::chrono::system_clock::to_time_t(tm);
+
+		std::tm gmt_tm;
+#if defined(_WIN32)
+		gmtime_s(&gmt_tm, &time);
+#else
+		gmtime_r(&time, &gmt_tm);
+#endif
+		
+		std::ostringstream oss;
+		oss << std::put_time(&gmt_tm, "%a, %d %b %Y %H:%M:%S GMT");
+
+		return oss.str();
+	}
+
 	Session::Session(const std::string& sessionId, uint64_t userId, TimePoint expiresAt) :
 		_session_id(sessionId), _user_id(userId), _expires_at(expiresAt) 
 	{
@@ -313,6 +329,8 @@ namespace Auth {
 
 	void SessionManager::saveAll() const {
 		std::shared_lock lock(_mutex);
+
+		_db.execute("TRUNCATE TABLE sessions RESTART IDENTITY");
 
 		for (auto it : _sessions) {
 			save(*it.second);

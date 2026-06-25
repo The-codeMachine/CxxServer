@@ -25,7 +25,7 @@
 /// </summary>
 class Context {
 	Context(const httplib::Request& req, httplib::Response& res, 
-		Database& db, Auth::SessionManager& mng);
+		Database* db, Auth::SessionManager& mng);
 
 	/// <summary>
 	/// 
@@ -182,7 +182,8 @@ class Context {
 
 	/// <summary>
 	/// 
-	/// Sets the session for the context
+	/// Sets the session for the context. Clears
+	/// the old session first. 
 	/// 
 	/// </summary>
 	/// <param name="session"></param>
@@ -227,7 +228,7 @@ private:
 	const httplib::Request& _request;
 	httplib::Response& _response;
 
-	Database& _db;
+	Database* _db = nullptr;
 	Auth::SessionManager& _manager;
 
 	std::unordered_map<std::string, std::string> _route_params;

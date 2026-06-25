@@ -15,6 +15,16 @@ namespace Auth {
 
     /// <summary>
     /// 
+    /// Formats a TimePoint (Unix format) into GMC
+    /// RFC 1123 format. 
+    /// 
+    /// </summary>
+    /// <param name="tm"></param>
+    /// <returns>GMC RFC 1123 time based off tm</returns>
+    std::string formatToGMT(const TimePoint& tm);
+
+    /// <summary>
+    /// 
     /// This handles the Session information. It is moveable
     /// and copyable. The session's operations include: 
     ///  - Construction (default, and specified)
@@ -319,7 +329,10 @@ namespace Auth {
 
         /// <summary>
         /// 
-        /// Save all sessions.
+        /// Save all sessions. Clears all 
+        /// previous sessions from the table 
+        /// first. This ensures that only
+        /// the sessions here are saved. 
         /// 
         /// </summary>
         void saveAll() const;
