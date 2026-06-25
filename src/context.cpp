@@ -48,34 +48,34 @@ const std::string& Context::path() const {
 	return _request.path;
 }
 
-std::optional<std::string> Context::header(std::string_view name) const {
-	if (_request.has_header(std::string(name)))
-		return _request.get_header_value(std::string(name));
+std::optional<std::string> Context::header(const std::string& name) const {
+	if (_request.has_header(name))
+		return _request.get_header_value(name);
 
 	return std::nullopt;
 }
 
-std::optional<std::string> Context::cookie(std::string_view name) const {
+std::optional<std::string> Context::cookie(const std::string& name) const {
 	std::optional<std::string> cookies = header("Cookie");
 	if (!cookies.has_value())
 		return std::nullopt;
 
 	auto map = _parse_cookies(cookies.value());
-	if (map.count(std::string(name)) == 0)
+	if (map.count(name) == 0)
 		return std::nullopt;
 
-	return map[std::string(name)];
+	return map[name];
 }
 
-std::optional<std::string> Context::query(std::string_view name) const {
-	if (_request.has_param(std::string(name)))
-		return _request.get_param_value(std::string(name));
+std::optional<std::string> Context::query(const std::string& name) const {
+	if (_request.has_param(name))
+		return _request.get_param_value(name);
 
 	return std::nullopt;
 }
 
-std::optional<std::string> Context::param(std::string_view name) const {
-	auto it = _request.path_params.find(std::string(name));
+std::optional<std::string> Context::param(const std::string& name) const {
+	auto it = _request.path_params.find(name);
 	if (it == _request.path_params.end())
 		return std::nullopt;
 
@@ -94,23 +94,23 @@ void Context::json(int statusCode, const nlohmann::json& body) {
 	_set_content(statusCode, body.dump(), "application/json");
 }
 
-void Context::text(int statusCode, std::string_view body) {
-	_set_content(statusCode, std::string(body), "text/plain");
+void Context::text(int statusCode, const std::string& body) {
+	_set_content(statusCode, body, "text/plain");
 }
 
-void Context::html(int statusCode, std::string_view body) {
-	_set_content(statusCode, std::string(body), "text/html");
+void Context::html(int statusCode, const std::string& body) {
+	_set_content(statusCode, body, "text/html");
 }
 
-void Context::redirect(std::string_view location, int statusCode) {
+void Context::redirect(const std::string& location, int statusCode) {
 	if (_responded)
 		throw std::logic_error("Response has already been prepared");
 
-	_response.set_redirect(std::string(location), statusCode);
+	_response.set_redirect(location, statusCode);
 }
 
-void Context::setHeader(std::string_view name, std::string_view body) {
-	_response.set_header(std::string(name), std::string(body));
+void Context::setHeader(const std::string& name, const std::string& body) {
+	_response.set_header(name, body);
 }
 
 void Context::setCookie(const CookieOptions& cookie) {
@@ -149,8 +149,8 @@ void Context::setCookie(const CookieOptions& cookie) {
 	setHeader("Set-Cookie", cookiesS);
 }
 
-void Context::clearCookie(std::string_view name) {
-	CookieOptions cookie(std::string(name), "");
+void Context::clearCookie(const std::string& name) {
+	CookieOptions cookie(name, "");
 	
 	setCookie(cookie);
 }

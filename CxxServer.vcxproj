@@ -21,7 +21,7 @@
   <ItemGroup>
     <ClInclude Include="include\CookieOptions.hpp" />
     <ClInclude Include="include\Middleware.hpp" />
-    <ClInclude Include="include\Route.hpp" />
+    <ClInclude Include="include\Router.hpp" />
     <ClInclude Include="include\Context.hpp" />
     <ClInclude Include="include\Session.hpp" />
     <ClInclude Include="include\TemplateEngine.hpp" />
@@ -30,6 +30,7 @@
   <ItemGroup>
     <ClCompile Include="src\context.cpp" />
     <ClCompile Include="src\database.cpp" />
+    <ClCompile Include="src\router.cpp" />
     <ClCompile Include="src\server.cpp" />
     <ClCompile Include="src\session.cpp" />
   </ItemGroup>

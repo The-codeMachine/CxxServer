@@ -52,7 +52,7 @@ class Context {
 	/// </summary>
 	/// <param name="name"></param>
 	/// <returns>A header of the context</returns>
-	[[nodiscard]] std::optional<std::string> header(std::string_view name) const;
+	[[nodiscard]] std::optional<std::string> header(const std::string& name) const;
 
 	/// <summary>
 	/// 
@@ -63,7 +63,7 @@ class Context {
 	/// </summary>
 	/// <param name="name"></param>
 	/// <returns>A cookie of the context</returns>
-	[[nodiscard]] std::optional<std::string> cookie(std::string_view name) const;
+	[[nodiscard]] std::optional<std::string> cookie(const std::string& name) const;
 
 	/// <summary>
 	/// 
@@ -74,7 +74,7 @@ class Context {
 	/// </summary>
 	/// <param name="name"></param>
 	/// <returns>A query of the context</returns>
-	[[nodiscard]] std::optional<std::string> query(std::string_view name) const;
+	[[nodiscard]] std::optional<std::string> query(const std::string& name) const;
 
 	/// <summary>
 	/// 
@@ -85,7 +85,7 @@ class Context {
 	/// </summary>
 	/// <param name="name"></param>
 	/// <returns>A param of the context</returns>
-	[[nodiscard]] std::optional<std::string> param(std::string_view name) const;
+	[[nodiscard]] std::optional<std::string> param(const std::string& name) const;
 
 	/// <summary>
 	/// 
@@ -119,7 +119,7 @@ class Context {
 	/// </summary>
 	/// <param name="statusCode"></param>
 	/// <param name="body"></param>
-	void text(int statusCode, std::string_view body);
+	void text(int statusCode, const std::string& body);
 
 	/// <summary>
 	/// 
@@ -128,7 +128,7 @@ class Context {
 	/// </summary>
 	/// <param name="statusCode"></param>
 	/// <param name="body"></param>
-	void html(int statusCode, std::string_view body);
+	void html(int statusCode, const std::string& body);
 
 	/// <summary>
 	/// 
@@ -137,7 +137,7 @@ class Context {
 	/// </summary>
 	/// <param name="statusCode"></param>
 	/// <param name="body"></param>
-	void redirect(std::string_view location, int statusCode = 302);
+	void redirect(const std::string& location, int statusCode = 302);
 
 	/// <summary>
 	/// 
@@ -146,7 +146,7 @@ class Context {
 	/// </summary>
 	/// <param name="name"></param>
 	/// <param name="value"></param>
-	void setHeader(std::string_view name, std::string_view value);
+	void setHeader(const std::string& name, const std::string& value);
 
 	/// <summary>
 	/// 
@@ -162,7 +162,7 @@ class Context {
 	/// 
 	/// </summary>
 	/// <param name="name"></param>
-	void clearCookie(std::string_view name);
+	void clearCookie(const std::string& name);
 
 	/// <summary>
 	/// 
