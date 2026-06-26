@@ -187,8 +187,8 @@ void Route::testRoute() {
 		assert(r.specificity() == 2121000);
 
 		Route route(HttpMethod::Get, "/user/cool_student/:cool_variable/:id", [](Context&) {});
-		std::cout << "Route (\"/user/cool_student/:cool_variable/:id\") specificity: " << r.specificity() << "\n";
-		assert(r.specificity() == 2211000);
+		std::cout << "Route (\"/user/cool_student/:cool_variable/:id\") specificity: " << route.specificity() << "\n";
+		assert(route.specificity() == 2211000);
 
 		std::cout << "Route Specificity test success\n";
 	}

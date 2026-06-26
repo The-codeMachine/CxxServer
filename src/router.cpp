@@ -5,7 +5,7 @@ size_t Router::_method_index(HttpMethod method) {
 }
 
 bool Router::_compare_routes(const Route& lhs, const Route& rhs) {
-	return lhs.specificity() >= rhs.specificity();
+	return lhs.specificity() > rhs.specificity();
 }
 
 void Router::_add_route(HttpMethod method, const std::string& path, RouteHandler handler) {
@@ -21,7 +21,7 @@ void Router::_add_route(HttpMethod method, const std::string& path, RouteHandler
 void Router::_sort_routes(HttpMethod method) {
 	auto& routes = _routes[_method_index(method)];
 
-	std::stable_sort(routes.begin(), routes.end(), _compare_routes);
+	std::stable_sort(routes.begin(), routes.end(), Router::_compare_routes);
 }
 
 void Router::_check_for_duplicate(const Route& route) const {
@@ -103,8 +103,8 @@ void Router::testRouter() {
 		r.patch("/patching/test", [](Context&) {});
 		r.remove("/delete/remove/test", [](Context&) {});
 		
-		for (size_t i = 0; i < Router::METHOD_COUNT; ++i) {
-			std::cout << "Routes size: " << r._routes.size();
+		for (size_t i = 0; i < r.METHOD_COUNT; ++i) {
+			std::cout << "Routes size: " << r._routes[i].size() << "\n";
 		}
 
 		std::cout << "Router registration test success\n";

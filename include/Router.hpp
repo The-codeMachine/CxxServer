@@ -32,7 +32,15 @@ public:
     /// <returns>Whether or not execution was successful</returns>
     bool dispatch(HttpMethod method, const std::string& path, Context& context) const;
 
-private:
+    /// <summary>
+    /// 
+    /// Tests the router (very basic)
+    /// 
+    /// </summary>
+    static void testRouter();
+
+private:      
+
     /// <summary>
     /// 
     /// Converts a method enum into a number. 
@@ -80,13 +88,6 @@ private:
     /// </summary>
     /// <param name="route"></param>
     void _check_for_duplicate(const Route& route) const;
-
-    /// <summary>
-    /// 
-    /// Tests the router (very basic)
-    /// 
-    /// </summary>
-    static void testRouter();
 
 private:
     static constexpr size_t METHOD_COUNT = 7;
