@@ -1,136 +1,90 @@
 #pragma once
 
-#include <Context.hpp>
-
-#include <functional>
-#include <vector>
-
-enum class HttpMethod {
-    Get,
-    Post,
-    Put, 
-    Patch,
-    Delete,
-    Head,
-    Options
-};
-
-using RouteHandler = std::function<void(Context&)>;
+#include <Route.hpp>
 
 /// <summary>
 /// 
-/// Route represents one route. It holds
-/// and encapsulates the handler, pattern,
-/// and http method. It is designed to simply
-/// hold one registered endpoint. It does not
-/// allow wildcards, and only parameter and static
-/// paths. Operations include:
-///  - Construction
-///  - Getting (method, pattern, specificity, etc.)
-///  - Executing the handler
+/// The router handles all routes. Given a 
+/// method, and a path, find the correct route
+/// and execute it. 
 /// 
 /// </summary>
-class Route {
+class Router {
 public:
-    Route(HttpMethod method, const std::string& pattern, RouteHandler handler);
+    Router() = default;
+
+    void get(const std::string& path, RouteHandler handler);
+    void post(const std::string& path, RouteHandler handler);
+    void put(const std::string& path, RouteHandler handler);
+    void patch(const std::string& path, RouteHandler handler);
+    void remove(const std::string& path, RouteHandler handler);
+    void head(const std::string& path, RouteHandler handler);
+    void options(const std::string& path, RouteHandler handler);
 
     /// <summary>
     /// 
-    /// Gets the method. 
+    /// Executes a route based off context. 
     /// 
     /// </summary>
-    /// <returns>The method</returns>
-    [[nodiscard]] HttpMethod method() const noexcept;
-
-    /// <summary>
-    /// 
-    /// Gets the pattern.
-    /// 
-    /// </summary>
-    /// <returns>The pattern</returns>
-    [[nodiscard]] const std::string& pattern() const noexcept;
-
-    /// <summary>
-    /// 
-    /// Gets the specificity.
-    /// 
-    /// </summary>
-    /// <returns>The specificity</returns>
-    [[nodiscard]] int specificity() const noexcept;
-
-    /// <summary>
-    /// 
-    /// Checks whether the requestPath and parameters match
-    /// the pattern given at construction. 
-    /// 
-    /// </summary>
-    /// <param name="requestPath"></param>
-    /// <param name="parameters"></param>
-    /// <returns>True if the requestPath matches the pattern</returns>
-    [[nodiscard]] bool matches(const std::string& requestPath, 
-        std::unordered_map<std::string, std::string>& parameters) const;
-
-    /// <summary>
-    /// 
-    /// Executes the handler based off the context.
-    /// 
-    /// </summary>
+    /// <param name="method"></param>
+    /// <param name="path"></param>
     /// <param name="context"></param>
-    void execute(Context& context) const;
+    /// <returns>Whether or not execution was successful</returns>
+    bool dispatch(HttpMethod method, const std::string& path, Context& context) const;
 
 private:
+    /// <summary>
+    /// 
+    /// Converts a method enum into a number. 
+    /// 
+    /// </summary>
+    /// <param name="method"></param>
+    /// <returns>A number based off method index</returns>
+    static size_t _method_index(HttpMethod method);
+    
+    /// <summary>
+    /// 
+    /// Compares two routes, checks if lhs if
+    /// more specific than rhs. 
+    /// 
+    /// </summary>
+    /// <param name="lhs"></param>
+    /// <param name="rhs"></param>
+    /// <returns>True if lhs is more specific than or equal to rhs</returns>
+    static bool _compare_routes(const Route& lhs, const Route& rhs);
 
     /// <summary>
     /// 
-    /// Checks whether a segment is a parameter.
+    /// Adds a new route to the router. Sorts 
+    /// and checks for duplicated. 
     /// 
     /// </summary>
-    /// <param name="segment"></param>
-    /// <returns>True if the segment is a parameter</returns>
-    [[nodiscard]] static bool _is_parameter(std::string_view segment) noexcept;
-
-    /// <summary>
-    /// 
-    /// Normalizes the path. 
-    /// 
-    /// </summary>
+    /// <param name="method"></param>
     /// <param name="path"></param>
-    /// <returns>The normalized path</returns>
-    [[nodiscard]] static std::string _normalize_path(std::string path);
+    /// <param name="handler"></param>
+    void _add_route(HttpMethod method, const std::string& path, RouteHandler handler);
 
     /// <summary>
     /// 
-    /// Splits the path into segments based off '/'
+    /// Sorts the routes based off specificity 
     /// 
     /// </summary>
-    /// <param name="path"></param>
-    /// <returns>The segments split by the path</returns>
-    [[nodiscard]] static std::vector<std::string> _split_path(std::string_view path);
+    /// <param name="method"></param>
+    void _sort_routes(HttpMethod method);
 
     /// <summary>
     /// 
-    /// Calculates the specificity of the path based off
-    /// how much static segments, and parametic segments
-    /// there are. 
+    /// Checks if there is another route
+    /// within the the array of routes. 
     /// 
     /// </summary>
-    /// <param name="segments"></param>
-    /// <returns>The specificity calculated based off static routes</returns>
-    [[nodiscard]] static int _calculate_specificity(const std::vector<std::string>& segments);
-
-    /// <summary>
-    /// 
-    /// Validates that the path is regular. 
-    /// 
-    /// </summary>
-    void _validate_path() const;
+    /// <param name="route"></param>
+    void _check_for_duplicate(const Route& route) const;
 
 private:
-    HttpMethod _method;
-    std::string _pattern;
-    RouteHandler _handler;
+    static constexpr size_t METHOD_COUNT = 7;
 
-    std::vector<std::string> _segments;
+    std::array<std::vector<Route>, METHOD_COUNT> _routes;
 
-    int _specificity;
+
 };
