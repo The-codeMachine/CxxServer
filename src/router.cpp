@@ -85,3 +85,47 @@ bool Router::dispatch(HttpMethod method, const std::string& path, Context& conte
 
 	return false;
 }
+
+void Router::testRouter() {
+	std::cout << "Router test\n";
+
+	{
+		std::cout << "Router registration test\n";
+
+		Router r;
+		r.get("/users", [](Context&) {});
+		r.get("/second/user", [](Context&) {});
+		r.post("/index", [](Context&) {});
+		r.put("/index", [](Context&) {});
+		r.put("/put/test", [](Context&) {});
+		r.head("/users/test", [](Context&) {});
+		r.options("/cool/options", [](Context&) {});
+		r.patch("/patching/test", [](Context&) {});
+		r.remove("/delete/remove/test", [](Context&) {});
+		
+		for (size_t i = 0; i < Router::METHOD_COUNT; ++i) {
+			std::cout << "Routes size: " << r._routes.size();
+		}
+
+		std::cout << "Router registration test success\n";
+	} 
+	
+	{
+		std::cout << "Router priority test\n";
+
+		Router r;
+		r.get("/users/:id", [](Context&) {});
+		r.get("/users/cool_route", [](Context&) {});
+		r.get("/users/very_specific_route", [](Context&) {});
+		r.get("/users", [](Context&) {});
+
+		const auto& routes = r._routes[r._method_index(HttpMethod::Get)];
+		for (size_t i = 0; i < routes.size(); ++i) {
+			std::cout << "Route path (" << i << "): " << routes[i].pattern() << "\n";
+		}
+
+		std::cout << "Router priority test success\n";
+	}
+
+	std::cout << "Router test success\n";
+}

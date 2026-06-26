@@ -126,6 +126,13 @@ private:
     /// </summary>
     void _validate_path() const;
 
+    /// <summary>
+    /// 
+    /// Tests the route function to ensure it works properly
+    /// 
+    /// </summary>
+    static void testRoute();
+
 private:
     HttpMethod _method;
     std::string _pattern;

@@ -81,6 +81,13 @@ private:
     /// <param name="route"></param>
     void _check_for_duplicate(const Route& route) const;
 
+    /// <summary>
+    /// 
+    /// Tests the router (very basic)
+    /// 
+    /// </summary>
+    static void testRouter();
+
 private:
     static constexpr size_t METHOD_COUNT = 7;
 
