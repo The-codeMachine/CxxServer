@@ -126,5 +126,26 @@ void WebServer::testWebServer() {
 			" to like me and like she is really nice and pretty\n");
 	});
 
+	/*
+	To test, go to your browser, and go to localhost:8080.
+	Once there open dev tools, and go to console. Input:
+	fetch('localhost:8080/hi', {
+	  method: 'POST',
+	  headers: {
+		'Content-Type': 'application/json'
+	  },
+	  body: "really really important, and cool text, 
+	  ohhhh yeah remind me to add that it isn't https yet, just http"
+	})
+	.then(response => response.text())
+	.then(data => console.log('Success:', data))
+	.catch(error => console.error('Error:', error));
+
+	You should get "Success: YK I just got this really pretty and 
+	amazing girl to like me and like she is really nice and pretty"
+
+	As a success response. 
+	*/
+
 	srv.listen("0.0.0.0", 8080);
 }
