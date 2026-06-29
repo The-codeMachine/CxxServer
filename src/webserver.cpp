@@ -126,16 +126,34 @@ void WebServer::testWebServer() {
 			" to like me and like she is really nice and pretty\n");
 	});
 
+	srv.get("/start/using/test/middleware/:test_param", [&srv](Context& ctx) {
+		srv.use([](Context&, NextFunction next) {
+			std::cout << "using really, really cool middleware\n";
+			std::cout << "I just wanted to mention if this works\n";
+			std::cout << "That would be soooo cool. It would also be\n";
+			std::cout << "very efficient, can just insert a function and\n";
+			std::cout << "it would just work\n";
+
+			next();
+		});
+
+		std::cout << "Next request will start using middleware, yayyyy\n";
+	});
+
+	srv.get("/stop/server", [&srv](Context& ctx) {
+		std::cout << "Stopping server based off request\n";
+		srv.stop();
+	});
+
 	/*
 	To test, go to your browser, and go to localhost:8080.
 	Once there open dev tools, and go to console. Input:
-	fetch('localhost:8080/hi', {
+	fetch('/hi', {
 	  method: 'POST',
 	  headers: {
 		'Content-Type': 'application/json'
 	  },
-	  body: "really really important, and cool text, 
-	  ohhhh yeah remind me to add that it isn't https yet, just http"
+	  body: "really really important, and cool text, ohhhh yeah remind me to add that it isn't https yet, just http"
 	})
 	.then(response => response.text())
 	.then(data => console.log('Success:', data))

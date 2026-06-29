@@ -149,7 +149,7 @@ bool Route::matches(const std::string& requestPath,
 	return true;
 }
 
-void Route::_execute(Context& context) const {
+void Route::execute(Context& context) const {
 	_handler(context);
 }
 

@@ -322,7 +322,7 @@ namespace Auth {
 		uint64_t tL = std::chrono::duration_cast<std::chrono::seconds>(session.lastAccessed().time_since_epoch()).count();
 		uint64_t tE = std::chrono::duration_cast<std::chrono::seconds>(session.expiresAt().time_since_epoch()).count();
 
-		_db._execute("INSERT INTO sessions (inputted_id, user_id, valid, created_at, last_accessed, expires_at) VALUES"
+		_db.execute("INSERT INTO sessions (inputted_id, user_id, valid, created_at, last_accessed, expires_at) VALUES"
 			"($1, $2, $3, to_timestamp($4::bigint), to_timestamp($5::bigint), to_timestamp($6::bigint));",
 			session.id(), session.userId(), session.valid(), tC, tL, tE);
 	}
@@ -330,7 +330,7 @@ namespace Auth {
 	void SessionManager::saveAll() const {
 		std::shared_lock lock(_mutex);
 
-		_db._execute("TRUNCATE TABLE sessions RESTART IDENTITY");
+		_db.execute("TRUNCATE TABLE sessions RESTART IDENTITY");
 
 		for (auto it : _sessions) {
 			save(*it.second);

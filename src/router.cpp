@@ -78,7 +78,7 @@ bool Router::dispatch(HttpMethod method, const std::string& path, Context& conte
 		if (!route.matches(path, params))
 			continue;
 
-		route._execute(context);
+		route.execute(context);
 
 		return true;
 	}
