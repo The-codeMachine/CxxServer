@@ -35,6 +35,7 @@
     <ClCompile Include="src\router.cpp" />
     <ClCompile Include="src\server.cpp" />
     <ClCompile Include="src\session.cpp" />
+    <ClCompile Include="src\webserver.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

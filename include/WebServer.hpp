@@ -1,69 +1,155 @@
 #pragma once
 
-#include "Middleware.hpp"
-#include "Route.hpp"
+#include <Session.hpp>
+#include <Router.hpp>
 
-#include <functional>
-#include <memory>
-#include <string>
+#include <httplib.h>
 
-class Database;
-class RouteGroup;
-class SessionManager;
-class TemplateEngine;
+using NextFunction = std::function<void()>;
+using Middleware = std::function<void(Context&, NextFunction)>;
 
+/// <summary>
+/// 
+/// This is the main class of Cxx-Server. It 
+/// owns everything, including:
+///  - Router
+///  - SessionManager
+///  - The actual httplib server
+/// 
+/// This class will:
+///  - Register HTTP methods
+///  - Receive requests 
+///  - Create the context
+///  - Run middleware
+///  - Call the router
+///  - Send the response
+/// 
+/// To be mentioned, despite our architecture supporting
+/// the HEAD method, it is not currently implemented
+/// inside WebServer since there is no integrated method
+/// within Httplib. We are working on adding it, though.
+/// We encourage you to simply use the GET method instead.
+/// 
+/// Currently, we cannot pass the url arguments into the handler.
+/// It would likely be better if we could, so try to think
+/// of a way to make that happen. 
+/// 
+/// </summary>
 class WebServer {
 public:
-    explicit WebServer(Database& database);
+	explicit WebServer(Database& db);
 
-    ~WebServer();
+	/// <summary>
+	/// 
+	/// Makes the server start listening
+	/// at the host, and port specified. 
+	/// 
+	/// </summary>
+	/// <param name="host"></param>
+	/// <param name="port"></param>
+	void listen(const std::string& host, uint16_t port);
 
-    // Routes
+	/// <summary>
+	/// 
+	/// Stops the server from running. 
+	/// 
+	/// </summary>
+	void stop();
 
-    WebServer& get(const std::string& path, RouteHandler handler);
-    WebServer& post(const std::string& path, RouteHandler handler);
-    WebServer& put(const std::string& path, RouteHandler handler);
-    WebServer& patch(const std::string& path, RouteHandler handler);
-    WebServer& del(const std::string& path, RouteHandler handler);
+	/// <summary>
+	/// 
+	/// Checks whether the server is running.
+	/// 
+	/// </summary>
+	/// <returns>True if the server is running</returns>
+	bool isRunning() const noexcept;
 
-    // Groups
+	// Makes a new GET route
+	void get(const std::string& path, RouteHandler handler);
 
-    RouteGroup group(const std::string& prefix);
+	// Makes a new GET route
+	void post(const std::string& path, RouteHandler handler);
 
-    // Middleware
+	// Makes a new GET route
+	void put(const std::string& path, RouteHandler handler);
 
-    WebServer& use(Middleware middleware);
-    WebServer& use(const std::string& path, Middleware middleware);
+	// Makes a new GET route
+	void patch(const std::string& path, RouteHandler handler);
 
-    // Static Files
+	// Makes a new GET route
+	void remove(const std::string& path, RouteHandler handler);
 
-    void staticFiles(const std::string& route, const std::string& directory);
+	// Makes a new GET route
+	void head(const std::string& path, RouteHandler handler);
 
-    // Errors
+	// Makes a new GET route
+	void options(const std::string& path, RouteHandler handler);
 
-    void error(int statusCode, RouteHandler handler);
+	/// <summary>
+	/// 
+	/// Makes the server use that specific middleware for
+	/// every request. 
+	/// 
+	/// </summary>
+	/// <param name="middleware"></param>
+	void use(Middleware middleware);
 
-    // Authentication
+	/// <summary>
+	/// 
+	/// Returns a reference to the route. 
+	/// 
+	/// </summary>
+	/// <returns>A router reference</returns>
+	[[nodiscard]] Router& router();
+	
+	/// <summary>
+	/// 
+	/// Returns the reference to the session manager. 
+	/// 
+	/// </summary>
+	/// <returns>Session manager reference</returns>
+	[[nodiscard]] Auth::SessionManager& sessions();
 
-    void requireAuth(const std::string& path);
-    void requireRole(const std::string& path, const std::string& role);
+	/// <summary>
+	/// 
+	/// Returns a reference to the database. Might
+	/// be removed soon because it is unnecessary. 
+	/// 
+	/// </summary>
+	/// <returns>The database reference</returns>
+	[[nodiscard]] Database& db();
 
-    // Logging
-
-    void enableLogging();
-
-    // Templates
-
-    TemplateEngine& templates();
-
-    // Server Lifecycle
-
-    bool start(const std::string& host, uint16_t port);
-
-    void stop();
+	static void testWebServer();
 
 private:
-    class Impl;
+	/// <summary>
+	/// 
+	/// Executes a route handler. It also handles
+	/// executing all of the middleware before
+	/// handling the route handler. 
+	/// 
+	/// </summary>
+	/// <param name="index"></param>
+	/// <param name="ctx"></param>
+	/// <param name="handler"></param>
+	void _execute(size_t index, Context& ctx, RouteHandler handler);
 
-    std::unique_ptr<Impl> _impl;
+	/// <summary>
+	/// 
+	/// Handles a request from the server. 
+	/// 
+	/// </summary>
+	/// <param name="method"></param>
+	/// <param name="req"></param>
+	/// <param name="res"></param>
+	void _handle_request(HttpMethod method, const httplib::Request& req, httplib::Response& res);
+
+private:
+	httplib::Server _srv;
+
+	std::vector<Middleware> _middleware;
+
+	Router _router;
+	Auth::SessionManager _mng;
+	Database& _db;
 };

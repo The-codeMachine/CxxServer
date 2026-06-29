@@ -24,6 +24,7 @@
 /// 
 /// </summary>
 class Context {
+public:
 	Context(const httplib::Request& req, httplib::Response& res, 
 		Database* db, Auth::SessionManager& mng);
 
@@ -199,7 +200,6 @@ class Context {
 	[[nodiscard]] bool responded() const noexcept;
 
 private:
-
 	/// <summary>
 	/// 
 	/// Parses the cookie header (name=value;name=value). Into

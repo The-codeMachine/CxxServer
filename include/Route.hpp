@@ -62,6 +62,14 @@ public:
 
     /// <summary>
     /// 
+    /// Gets the handler of the route. 
+    /// 
+    /// </summary>
+    /// <returns>The handler of the route</returns>
+    [[nodiscard]] RouteHandler handler() const noexcept;
+
+    /// <summary>
+    /// 
     /// Checks whether the requestPath and parameters match
     /// the pattern given at construction. 
     /// 
@@ -78,7 +86,7 @@ public:
     /// 
     /// </summary>
     /// <param name="context"></param>
-    void execute(Context& context) const;
+    void _execute(Context& context) const;
 
     /// <summary>
     /// 

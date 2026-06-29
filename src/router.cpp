@@ -78,12 +78,25 @@ bool Router::dispatch(HttpMethod method, const std::string& path, Context& conte
 		if (!route.matches(path, params))
 			continue;
 
-		route.execute(context);
+		route._execute(context);
 
 		return true;
 	}
 
 	return false;
+}
+
+Route* Router::find(HttpMethod method, const std::string& path) {
+	auto& routes = _routes[_method_index(method)];
+
+	for (Route& route : routes) {
+		std::unordered_map<std::string, std::string> params;
+
+		if (route.matches(path, params))
+			return &route;
+	}
+
+	return nullptr;
 }
 
 void Router::testRouter() {

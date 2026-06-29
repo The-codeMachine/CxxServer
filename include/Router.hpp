@@ -34,6 +34,22 @@ public:
 
     /// <summary>
     /// 
+    /// Finds a route and returns a pointer to it
+    /// based off a path, and method. Returns a 
+    /// nullptr if the route cannot be found.
+    /// 
+    /// The parameters for this route is not returned. 
+    /// We might want to include the params within this
+    /// so we aren't calling the function twice. 
+    /// 
+    /// </summary>
+    /// <param name=""></param>
+    /// <param name="handler"></param>
+    /// <returns>A pointer to a route</returns>
+    [[nodiscard]] Route* find(HttpMethod method, const std::string& path);
+
+    /// <summary>
+    /// 
     /// Tests the router (very basic)
     /// 
     /// </summary>

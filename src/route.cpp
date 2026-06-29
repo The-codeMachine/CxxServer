@@ -114,6 +114,10 @@ int Route::specificity() const noexcept {
 	return _specificity;
 }
 
+RouteHandler Route::handler() const noexcept {
+	return _handler;
+}
+
 bool Route::matches(const std::string& requestPath,
 	std::unordered_map<std::string, std::string>& parameters) const {
 	const std::string normalizedPath = _normalize_path(requestPath);
@@ -145,7 +149,7 @@ bool Route::matches(const std::string& requestPath,
 	return true;
 }
 
-void Route::execute(Context& context) const {
+void Route::_execute(Context& context) const {
 	_handler(context);
 }
 

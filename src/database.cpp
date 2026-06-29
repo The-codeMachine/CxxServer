@@ -120,7 +120,7 @@ void Database::_worker_loop() {
                 _tasks.pop();
             }
 
-            task->execute(conn);
+            task->_execute(conn);
         }
     }
     catch (...) {
@@ -155,10 +155,10 @@ void Database::testDB() {
 
         std::cout << "Health check: " << db.healthCheck() << "\n";
 
-        db.execute("INSERT INTO test_users (name, email, is_active, metadata) VALUES ($1, $2, $3, $4)",
+        db._execute("INSERT INTO test_users (name, email, is_active, metadata) VALUES ($1, $2, $3, $4)",
             "alice_test", "alice@example.com", true, "{\"role\": \"admin\"}");
 
-        db.execute("INSERT INTO test_users (name, email, is_active, metadata) VALUES ($1, $2, $3, $4)",
+        db._execute("INSERT INTO test_users (name, email, is_active, metadata) VALUES ($1, $2, $3, $4)",
             "bob_test", "bob@example.com", false, "{\"role\": \"user\"}");
 
         DBResult r = db.query("SELECT * FROM test_users LIMIT 5");
@@ -177,8 +177,8 @@ void Database::testDB() {
         std::cout << r[1][2] << "\n";
         std::cout << r[1][3] << "\n";
 
-        db.execute("DELETE FROM test_users WHERE id = $1", r[0].get<int>(0));
-        db.execute("DELETE FROM test_users WHERE id = $1", r[1].get<int>(0));
+        db._execute("DELETE FROM test_users WHERE id = $1", r[0].get<int>(0));
+        db._execute("DELETE FROM test_users WHERE id = $1", r[1].get<int>(0));
 
         std::cout << "Basic Database test success\n";
 
@@ -186,7 +186,7 @@ void Database::testDB() {
 
         constexpr auto TEST_DURATION = std::chrono::seconds(10);
 
-        db.execute(R"(
+        db._execute(R"(
             CREATE TABLE IF NOT EXISTS benchmark_users (
                 id SERIAL PRIMARY KEY,
                 name TEXT NOT NULL,
@@ -195,7 +195,7 @@ void Database::testDB() {
             )
         )");
 
-        db.execute("TRUNCATE TABLE benchmark_users RESTART IDENTITY");
+        db._execute("TRUNCATE TABLE benchmark_users RESTART IDENTITY");
 
         // Write Test
         std::atomic<uint64_t> writeCount = 0;
@@ -203,7 +203,7 @@ void Database::testDB() {
         auto writeStart = std::chrono::steady_clock::now();
 
         while (std::chrono::steady_clock::now() - writeStart < TEST_DURATION) {
-            db.execute(
+            db._execute(
                 "INSERT INTO benchmark_users (name, email) VALUES ($1, $2)",
                 "benchmark_user",
                 "benchmark@example.com"
@@ -259,7 +259,7 @@ void Database::testDB() {
             << (readCount / readSeconds)
             << " reads/sec\n";
 
-        db.execute("DROP TABLE benchmark_users");
+        db._execute("DROP TABLE benchmark_users");
 
         std::cout << "Stress test success\n";
     }

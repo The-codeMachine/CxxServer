@@ -233,7 +233,7 @@ public:
 	/// <param name="sql"></param>
 	/// <param name="...args"></param>
 	template<typename... Args>
-	void execute(const std::string& sql, Args&&... args) {
+	void _execute(const std::string& sql, Args&&... args) {
 		auto task = std::make_unique<QueryTask<void>>();
 		auto future = task->promise.get_future();
 		auto parameters = std::make_tuple(std::forward<Args>(args)...);
@@ -304,7 +304,7 @@ private:
 	class Task {
 	public:
 		virtual ~Task() = default;
-		virtual void execute(pqxx::connection& conn) = 0;
+		virtual void _execute(pqxx::connection& conn) = 0;
 	};
 
 	template<typename ResultType>
@@ -314,7 +314,7 @@ private:
 
 		std::function<ResultType(pqxx::connection&)> fn;
 
-		void execute(pqxx::connection& conn) override {
+		void _execute(pqxx::connection& conn) override {
 			try {
 				if constexpr (std::is_void_v<ResultType>) {
 					fn(conn);
