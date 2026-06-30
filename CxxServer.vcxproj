@@ -20,17 +20,17 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\CookieOptions.hpp" />
-    <ClInclude Include="include\Middleware.hpp" />
+    <ClInclude Include="include\Logger.hpp" />
     <ClInclude Include="include\Route.hpp" />
     <ClInclude Include="include\Router.hpp" />
     <ClInclude Include="include\Context.hpp" />
     <ClInclude Include="include\Session.hpp" />
-    <ClInclude Include="include\TemplateEngine.hpp" />
     <ClInclude Include="include\WebServer.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\context.cpp" />
     <ClCompile Include="src\database.cpp" />
+    <ClCompile Include="src\logger.cpp" />
     <ClCompile Include="src\route.cpp" />
     <ClCompile Include="src\router.cpp" />
     <ClCompile Include="src\server.cpp" />

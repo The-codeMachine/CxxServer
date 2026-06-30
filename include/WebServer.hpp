@@ -30,9 +30,9 @@ using Middleware = std::function<void(Context&, NextFunction)>;
 /// within Httplib. We are working on adding it, though.
 /// We encourage you to simply use the GET method instead.
 /// 
-/// Currently, we cannot pass the url arguments into the handler.
-/// It would likely be better if we could, so try to think
-/// of a way to make that happen. 
+/// To get the URL parameters from the Context please use
+/// Context::param to get it. It will function properly, 
+/// and is passed through the RouteHandler object. 
 /// 
 /// </summary>
 class WebServer {
@@ -88,7 +88,8 @@ public:
 	/// <summary>
 	/// 
 	/// Makes the server use that specific middleware for
-	/// every request. 
+	/// every request. Will be done in the order added to
+	/// the WebServer (executes in chronological order)
 	/// 
 	/// </summary>
 	/// <param name="middleware"></param>
@@ -121,7 +122,7 @@ public:
 
 	/// <summary>
 	/// 
-	/// Very, very basic test of webserver. 
+	/// Very basic test of the webserver
 	/// 
 	/// </summary>
 	static void testWebServer();
@@ -141,7 +142,9 @@ private:
 
 	/// <summary>
 	/// 
-	/// Handles a request from the server. 
+	/// Handles a request from the server. Runs all the 
+	/// middleware first (in order of the vector), and
+	/// then exectues the route. 
 	/// 
 	/// </summary>
 	/// <param name="method"></param>
