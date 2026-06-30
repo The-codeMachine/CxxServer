@@ -1,78 +1,78 @@
 #pragma once
 
+#define FMT_UNICODE 0
 #include <spdlog/logger.h>
 
-class Logger {
-public:
-	explicit Logger(std::shared_ptr<spdlog::logger> logger);
+#include <filesystem>
 
-	template<typename... Args>
-	void info(fmt::format_string<Args...> fmt, Args&&... args) {
-		_logger->info(fmt, args);
-	}
-
-	template<typename... Args>
-	void warn(fmt::format_string<Args...> fmt, Args&&... args) {
-		_logger->warn(fmt, args);
-	}
-
-	template<typename... Args>
-	void error(fmt::format_string<Args...> fmt, Args&&... args) {
-		_logger->error(fmt, args);
-	}
-
-	template<typename... Args>
-	void debug(fmt::format_string<Args...> fmt, Args&&... args) {
-		_logger->debug(fmt, args);
-	}
-
-private:
-	std::shared_ptr<spdlog::logger> _logger;
-
-};
-
-namespace LoggerFactory {
+namespace LogManager {
 
 	/// <summary>
 	/// 
-	/// Creates and returns a logger instance which
-	/// rotates a file daily at the specified hour
-	/// and minute. Default is at midnight (00:00).
-	/// 
-	/// An example message:
-	/// [info] 04/14/26 14:43:16 User id: 4756 attempted to gain access to a place he does not have permission over
+	/// Initializes all of the loggers for all subsystems, and
+	/// systems. 
 	/// 
 	/// </summary>
-	/// <param name="filename"></param>
-	/// <param name="hour"></param>
-	/// <param name="minute"></param>
-	/// <param name="name"></param>
-	/// <returns>The daily rotating file constructed</returns>
-	Logger dailyFile(const std::string& filename, int hour = 0, int minute = 0, const std::string& name);
+	/// <param name="logDirectory"></param>
+	void initialize(const std::filesystem::path& logDirectory);
 
 	/// <summary>
 	/// 
-	/// Creates and returns a logger instance which
-	/// rotates a file based off its size. The size
-	/// given is provided in bytes. Default is 10 MB. 
+	/// Returns a logger for the access systems.
 	/// 
-	/// An example message:
-	/// [info] 04/14/26 14:43:16 User id: 4756 attempted to gain access to a place he does not have permission over
+	/// Logs to the specified log directory -> access.log. It uses
+	/// the format: [log level] [YYYY-MM-DD HH:MM::SS] message. 
+	/// Has a maximum of 30 files, and rotates daily at midnight 
+	/// (localtime).
 	/// 
 	/// </summary>
-	/// <param name="filename"></param>
-	/// <param name="size"></param>
-	/// <param name="name"></param>
-	/// <returns>The rotating file constructed</returns>
-	Logger rotating(const std::string& filename, int size = 10 * 1024 * 1024, const std::string& name);
+	/// <returns>A logger for access systems</returns>
+	std::shared_ptr<spdlog::logger> access();
 
 	/// <summary>
 	/// 
-	/// Makes a logger based off a custom sink. 
+	/// Returns a logger for the audit systems. 
+	/// 
+	/// Logs to the specified log directory -> access.log. It uses
+	/// the format: [log level] [YYYY-MM-DD HH:MM::SS] message. 
+	/// Has a maximum of 30 files, and rotates daily at midnight 
+	/// (localtime).
 	/// 
 	/// </summary>
-	/// <param name="sink"></param>
-	/// <returns>A logger constructed from a base sink</returns>
-	Logger custom(std::shared_ptr<spdlog::sinks::sink> sink, const std::string& name);
+	/// <returns>A logger for the audit systems</returns>
+	std::shared_ptr<spdlog::logger> audit();
 
-} // namespace LoggerFactory
+	/// <summary>
+	/// 
+	/// Returns a logger for the database systems.
+	/// 
+	/// Logs to the specified log directory -> access.log. It uses
+	/// the format: [log level] [YYYY-MM-DD HH:MM::SS] message. 
+	/// Has a maximum of 30 files, and rotates daily at midnight 
+	/// (localtime).
+	/// 
+	/// </summary>
+	/// <returns>A logger for database systems</returns>
+	std::shared_ptr<spdlog::logger> database();
+
+	/// <summary>
+	/// 
+	/// Returns a logger for the security systems.
+	///  
+	/// Logs to the specified log directory -> access.log. It uses
+	/// the format: [log level] [YYYY-MM-DD HH:MM::SS] message. 
+	/// Has a maximum of 30 files, and rotates daily at midnight 
+	/// (localtime).
+	/// 
+	/// </summary>
+	/// <returns>A logger for the security system</returns>
+	std::shared_ptr<spdlog::logger> security();
+
+	/// <summary>
+	/// 
+	/// A basic test of the logger. 
+	/// 
+	/// </summary>
+	void testLogger();
+
+} // namespace LogManager

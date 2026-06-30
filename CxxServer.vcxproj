@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\CookieOptions.hpp" />
+    <ClInclude Include="include\Database.hpp" />
     <ClInclude Include="include\Logger.hpp" />
     <ClInclude Include="include\Route.hpp" />
     <ClInclude Include="include\Router.hpp" />
