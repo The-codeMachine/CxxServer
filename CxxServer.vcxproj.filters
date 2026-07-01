@@ -13,6 +13,12 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Header Files\middleware">
+      <UniqueIdentifier>{994b64f4-bc18-4d96-95ea-1b234dde69b9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\middleware">
+      <UniqueIdentifier>{d2f5f857-f46e-4ccd-9121-2388977934e4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\Context.hpp">
@@ -39,6 +45,9 @@
     <ClInclude Include="include\Database.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\middleware\RequestContext.hpp">
+      <Filter>Header Files\middleware</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\server.cpp">
@@ -64,6 +73,9 @@
     </ClCompile>
     <ClCompile Include="src\logger.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\middleware\requestcontext.cpp">
+      <Filter>Source Files\middleware</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

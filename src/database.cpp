@@ -1,5 +1,7 @@
 #include <Database.hpp>
 
+#include <Logger.hpp>
+
 #include <format>
 #include <iostream>
 
@@ -123,8 +125,11 @@ void Database::_worker_loop() {
             task->execute(conn);
         }
     }
+    catch (const std::exception& e) {
+        LogManager::database()->error("There was a connection error: {}", e.what());
+    }
     catch (...) {
-        std::cerr << "There was a connection error\n";
+        LogManager::database()->error("There was an unknown connection error");
     }
 }
 
