@@ -199,6 +199,15 @@ public:
 
 	/// <summary>
 	/// 
+	/// Gets a constant reference to the Session
+	/// Manager. 
+	/// 
+	/// </summary>
+	/// <returns>A constant reference to the manager</returns>
+	[[nodiscard]] const Auth::SessionManager& mng() const noexcept;
+
+	/// <summary>
+	/// 
 	/// Gets the session of the context. 
 	/// 
 	/// </summary>

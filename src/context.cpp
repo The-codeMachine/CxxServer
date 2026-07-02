@@ -175,6 +175,10 @@ Database& Context::db() noexcept {
 	return *_db;
 }
 
+const Auth::SessionManager& Context::mng() const noexcept {
+	return _manager;
+}
+
 std::shared_ptr<Auth::Session> Context::session() const {
 	return _session;
 }

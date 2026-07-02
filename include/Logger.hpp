@@ -57,7 +57,7 @@ namespace LogManager {
 
 	/// <summary>
 	/// 
-	/// Returns a logger for the security systems.
+	/// Returns a logger for the request systems.
 	///  
 	/// Logs to the specified log directory -> access.log. It uses
 	/// the format: [log level] [YYYY-MM-DD HH:MM::SS] message. 
