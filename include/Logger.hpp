@@ -27,7 +27,7 @@ namespace LogManager {
 	/// 
 	/// </summary>
 	/// <returns>A logger for access systems</returns>
-	std::shared_ptr<spdlog::logger> access();
+	spdlog::logger& access();
 
 	/// <summary>
 	/// 
@@ -40,7 +40,7 @@ namespace LogManager {
 	/// 
 	/// </summary>
 	/// <returns>A logger for the audit systems</returns>
-	std::shared_ptr<spdlog::logger> audit();
+	spdlog::logger& audit();
 
 	/// <summary>
 	/// 
@@ -53,7 +53,7 @@ namespace LogManager {
 	/// 
 	/// </summary>
 	/// <returns>A logger for database systems</returns>
-	std::shared_ptr<spdlog::logger> database();
+	spdlog::logger& database();
 
 	/// <summary>
 	/// 
@@ -66,7 +66,7 @@ namespace LogManager {
 	/// 
 	/// </summary>
 	/// <returns>A logger for the security system</returns>
-	std::shared_ptr<spdlog::logger> request();
+	spdlog::logger& request();
 
 	/// <summary>
 	/// 
@@ -79,7 +79,7 @@ namespace LogManager {
 	/// 
 	/// </summary>
 	/// <returns>A logger for the security system</returns>
-	std::shared_ptr<spdlog::logger> security();
+	spdlog::logger& security();
 
 	/// <summary>
 	/// 

@@ -2,7 +2,7 @@
 
 #include <WebServer.hpp>
 
-namespace Middleware {
+namespace Middlewares {
 
 	/// <summary>
 	/// 
@@ -21,4 +21,4 @@ namespace Middleware {
 	/// <param name="next"></param>
 	void RequestLogger(Context& ctx, NextFunction next);
 
-} // namespace Middleware
+} // namespace Middlewares

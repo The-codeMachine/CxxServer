@@ -2,9 +2,11 @@
 
 #define FMT_UNICODE 0
 #include <spdlog/sinks/daily_file_sink.h>
+#include <spdlog/spdlog.h>
 
 #include <iostream>
 #include <vector>
+#include <filesystem>
 
 namespace LogManager {
 
@@ -25,8 +27,8 @@ namespace LogManager {
 	/// </summary>
 	/// <param name="lt"></param>
 	/// <returns>Uint16_t represent lt</returns>
-	inline uint16_t _convert_logger_type(LoggerType lt) {
-		return static_cast<uint16_t>(lt);
+	inline uint16_t _to_index(LoggerType type) {
+		return static_cast<uint16_t>(type);
 	}
 
 	/// <summary>
@@ -40,46 +42,56 @@ namespace LogManager {
 	/// <param name="name"></param>
 	/// <param name="file"></param>
 	/// <returns>The constructed logger</returns>
-	inline std::shared_ptr<spdlog::logger> _create_daily_logger(const std::string& name, const std::string& file) {
-		auto sink = std::make_shared<spdlog::sinks::daily_file_sink_mt>(file, 0, 0, false, 30);
-		
+	inline std::shared_ptr<spdlog::logger> _create_daily_logger(const std::string& name, const std::filesystem::path& file) {
+		// daily_file_sink_mt constructor expects a filename (string) and does not
+		// accept a max-files parameter. Convert path to string and remove the
+		// unsupported last argument.
+		auto sink = std::make_shared<spdlog::sinks::daily_file_sink_mt>(file.string(), 0, 0, false);
+
 		auto logger = std::make_shared<spdlog::logger>(name, sink);
 		logger->set_pattern("[%L] [%Y-%m-%d %H:%M:%S] %v");
+		logger->set_level(spdlog::level::info);
 		logger->flush_on(spdlog::level::warn);
+
+		spdlog::register_logger(logger);
 
 		return logger;
 	}
 
-	std::vector<std::shared_ptr<spdlog::logger>> _loggers;
+	static std::vector<std::shared_ptr<spdlog::logger>> _loggers;
 
 	void initialize(const std::filesystem::path& logDirectory) {
-		_loggers.reserve(LOGGERS_SIZE);
+		std::filesystem::create_directories(logDirectory);
 
-		_loggers.push_back(_create_daily_logger("access", logDirectory.string() + "access.log"));
-		_loggers.push_back(_create_daily_logger("audit", logDirectory.string() + "audit.log"));
-		_loggers.push_back(_create_daily_logger("database", logDirectory.string() + "database.log"));
-		_loggers.push_back(_create_daily_logger("request", logDirectory.string() + "request.log"));
-		_loggers.push_back(_create_daily_logger("security", logDirectory.string() + "security.log"));
+		_loggers.resize(LOGGERS_SIZE);
+
+		_loggers[_to_index(LoggerType::ACCESS)]		= _create_daily_logger("access", logDirectory.string() + "access.log");
+		_loggers[_to_index(LoggerType::AUDIT)]		= _create_daily_logger("audit", logDirectory.string() + "audit.log");
+		_loggers[_to_index(LoggerType::DATABASE)]	= _create_daily_logger("database", logDirectory.string() + "database.log");
+		_loggers[_to_index(LoggerType::REQUEST)]	= _create_daily_logger("request", logDirectory.string() + "request.log");
+		_loggers[_to_index(LoggerType::ACCESS)]		= _create_daily_logger("security", logDirectory.string() + "security.log");
+
+		spdlog::flush_every(std::chrono::seconds(5));
 	}
 
-	std::shared_ptr<spdlog::logger> access() {
-		return _loggers[_convert_logger_type(LoggerType::ACCESS)];
+	spdlog::logger& access() {
+		return *_loggers[_to_index(LoggerType::ACCESS)];
 	}
 
-	std::shared_ptr<spdlog::logger> audit() {
-		return _loggers[_convert_logger_type(LoggerType::AUDIT)];
+	spdlog::logger& audit() {
+		return *_loggers[_to_index(LoggerType::AUDIT)];
 	}
 
-	std::shared_ptr<spdlog::logger> database() {
-		return _loggers[_convert_logger_type(LoggerType::DATABASE)];
+	spdlog::logger& database() {
+		return *_loggers[_to_index(LoggerType::DATABASE)];
 	}
 
-	std::shared_ptr<spdlog::logger> request() {
-		return _loggers[_convert_logger_type(LoggerType::REQUEST)];
+	spdlog::logger& request() {
+		return *_loggers[_to_index(LoggerType::REQUEST)];
 	}
 
-	std::shared_ptr<spdlog::logger> security() {
-		return _loggers[_convert_logger_type(LoggerType::SECURITY)];
+	spdlog::logger& security() {
+		return *_loggers[_to_index(LoggerType::SECURITY)];
 	}
 
 	void testLogger() {
@@ -88,8 +100,8 @@ namespace LogManager {
 		initialize("logs/");
 
 		auto logger = audit();
-		logger->info("This is a test log");
-		logger->info("This is some test arguments: {}, {}, {}, {}", 55, 1404, 
+		logger.info("This is a test log");
+		logger.info("This is some test arguments: {}, {}, {}, {}", 55, 1404, 
 			"there is this really hot, and beautiful, and pretty, and amazing girl IK", 'a');
 
 		std::cout << "Logger test success\n";

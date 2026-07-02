@@ -57,13 +57,13 @@ void WebServer::_handle_request(HttpMethod method,
 		_execute(0, ctx, route->handler());
 	}
 	catch (const std::exception& e) {
-		LogManager::access()->error("An exception occurred in _handle_request: {}", e.what());
+		LogManager::access().error("An exception occurred in _handle_request: {}", e.what());
 
 		res.status = 500;
 		res.set_content("Internal Server Error", "text/plain");
 	}
 	catch (...) {
-		LogManager::access()->critical("There was an unknown exception in _handle_request");
+		LogManager::access().critical("There was an unknown exception in _handle_request");
 
 		res.status = 500;
 		res.set_content("Intertnal Server Error", "text/plain");

@@ -126,10 +126,10 @@ void Database::_worker_loop() {
         }
     }
     catch (const std::exception& e) {
-        LogManager::database()->error("There was a connection error: {}", e.what());
+        LogManager::database().error("There was a connection error: {}", e.what());
     }
     catch (...) {
-        LogManager::database()->error("There was an unknown connection error");
+        LogManager::database().error("There was an unknown connection error");
     }
 }
 
