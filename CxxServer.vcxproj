@@ -22,7 +22,6 @@
     <ClInclude Include="include\CookieOptions.hpp" />
     <ClInclude Include="include\Database.hpp" />
     <ClInclude Include="include\Logger.hpp" />
-    <ClInclude Include="include\middleware\RequestContext.hpp" />
     <ClInclude Include="include\Route.hpp" />
     <ClInclude Include="include\Router.hpp" />
     <ClInclude Include="include\Context.hpp" />
@@ -33,7 +32,6 @@
     <ClCompile Include="src\context.cpp" />
     <ClCompile Include="src\database.cpp" />
     <ClCompile Include="src\logger.cpp" />
-    <ClCompile Include="src\middleware\requestcontext.cpp" />
     <ClCompile Include="src\route.cpp" />
     <ClCompile Include="src\router.cpp" />
     <ClCompile Include="src\server.cpp" />

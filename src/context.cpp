@@ -4,7 +4,12 @@
 
 Context::Context(const httplib::Request& req, httplib::Response& res,
 	Database* db, Auth::SessionManager& mng) : _request(req), _response(res),
-	_db(db), _manager(mng) { }
+	_db(db), _manager(mng), _request_id(_next_id()) { }
+
+uint64_t Context::_next_id() {
+	static std::atomic<uint64_t> nextId = 1;
+	return nextId.fetch_add(1, std::memory_order_relaxed);
+}
 
 std::unordered_map<std::string, std::string> 
 	Context::_parse_cookies(const std::string& cookies) {
@@ -181,4 +186,15 @@ void Context::destroySession() {
 
 bool Context::responded() const noexcept {
 	return _responded;
+}
+
+uint64_t Context::requestId() const noexcept {
+	return _request_id;
+}
+
+uint64_t Context::userId() const {
+	if (_session == nullptr)
+		throw std::runtime_error("Session is invalid (null)");
+
+	return _session->userId();
 }

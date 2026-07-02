@@ -12,7 +12,10 @@
 /// This is the object passed through ever route handler,
 /// and middleware function. It handles the httplib::Request
 /// and response objects. It allows for Json parsing, and 
-/// getting. Operations include:
+/// getting. It holds locals, and request ids for easy logging
+/// and tracking. It gives middleware the ability to 
+/// communicate with each other through the locals variables. 
+/// Operations include:
 ///  - Construction
 ///  - Getting (method, path, header, cookie, query, etc.)
 ///  - Sending data (json, text, html, or redirect)
@@ -21,6 +24,8 @@
 ///  - Getting the database reference
 ///  - Getting/Setting/Destroying a session
 ///  - Checking if they have responded yet
+///  - Getting the Request id
+///  - Inserting/Getting a value from locals
 /// 
 /// </summary>
 class Context {
@@ -197,9 +202,73 @@ public:
 	/// </summary>
 	void destroySession();
 
+	/// <summary>
+	/// 
+	/// Gets whether Context has responded or not. 
+	/// 
+	/// </summary>
+	/// <returns>Whether Context has responded or not</returns>
 	[[nodiscard]] bool responded() const noexcept;
 
+	/// <summary>
+	/// 
+	/// Gets the request id of this RequestContext. 
+	/// 
+	/// </summary>
+	/// <returns>The request id</returns>
+	[[nodiscard]] uint64_t requestId() const noexcept;
+
+	/// <summary>
+	/// 
+	/// Gets the Context's userId. 
+	/// 
+	/// </summary>
+	/// <returns>The userId of the context</returns>
+	[[nodiscard]] uint64_t userId() const;
+
+	/// <summary>
+	/// 
+	/// Gets a value from the locals table. If it
+	/// cannot be found within the table, it will 
+	/// throw an exception. 
+	/// 
+	/// </summary>
+	/// <typeparam name="T"></typeparam>
+	/// <param name="key"></param>
+	/// <returns>The resulted as T</returns>
+	template<typename T>
+	[[nodiscard]] T local(const std::string& key) const {
+		auto it = _locals.find(key);
+		if (it == _locals.end())
+			throw std::runtime_error("The key: " + key + " does not exist in locals currently");
+
+		return it->second;
+	}
+
+	/// <summary>
+	/// 
+	/// Inserts a value into the locals. Will insert
+	/// no matter what, if there is already a value
+	/// there, or not. 
+	/// 
+	/// </summary>
+	/// <typeparam name="T"></typeparam>
+	/// <param name="key"></param>
+	/// <param name="value"></param>
+	template<typename T> 
+	void insert(const std::string& key, T value) {
+		_locals[key] = value;
+	}
+
 private:
+	/// <summary>
+	/// 
+	/// Generates the next valid request id.
+	/// 
+	/// </summary>
+	/// <returns>A valid request id for use</returns>
+	static uint64_t _next_id();
+
 	/// <summary>
 	/// 
 	/// Parses the cookie header (name=value;name=value). Into
@@ -235,5 +304,8 @@ private:
 
 	std::shared_ptr<Auth::Session> _session;
 	bool _responded = false;
+
+	uint64_t _request_id;
+	std::unordered_map<std::string, std::any> _locals;
 
 };

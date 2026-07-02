@@ -45,9 +45,6 @@
     <ClInclude Include="include\Database.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\middleware\RequestContext.hpp">
-      <Filter>Header Files\middleware</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\server.cpp">
@@ -73,9 +70,6 @@
     </ClCompile>
     <ClCompile Include="src\logger.cpp">
       <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\middleware\requestcontext.cpp">
-      <Filter>Source Files\middleware</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
