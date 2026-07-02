@@ -56,6 +56,14 @@ const std::string& Context::path() const {
 	return _request.path;
 }
 
+const std::string& Context::ipAddress() const {
+	return _request.remote_addr;
+}
+
+int Context::status() const noexcept {
+	return _response.status;
+}
+
 std::optional<std::string> Context::header(const std::string& name) const {
 	if (_request.has_header(name))
 		return _request.get_header_value(name);

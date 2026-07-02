@@ -8,12 +8,13 @@
 
 namespace LogManager {
 
-	inline constexpr size_t LOGGERS_SIZE = 4;
+	inline constexpr size_t LOGGERS_SIZE = 5;
 
 	enum class LoggerType : uint16_t {
 		ACCESS,
 		AUDIT,
 		DATABASE,
+		REQUEST,
 		SECURITY
 	};
 
@@ -57,6 +58,7 @@ namespace LogManager {
 		_loggers.push_back(_create_daily_logger("access", logDirectory.string() + "access.log"));
 		_loggers.push_back(_create_daily_logger("audit", logDirectory.string() + "audit.log"));
 		_loggers.push_back(_create_daily_logger("database", logDirectory.string() + "database.log"));
+		_loggers.push_back(_create_daily_logger("request", logDirectory.string() + "request.log"));
 		_loggers.push_back(_create_daily_logger("security", logDirectory.string() + "security.log"));
 	}
 
@@ -70,6 +72,10 @@ namespace LogManager {
 
 	std::shared_ptr<spdlog::logger> database() {
 		return _loggers[_convert_logger_type(LoggerType::DATABASE)];
+	}
+
+	std::shared_ptr<spdlog::logger> request() {
+		return _loggers[_convert_logger_type(LoggerType::REQUEST)];
 	}
 
 	std::shared_ptr<spdlog::logger> security() {

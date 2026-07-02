@@ -66,6 +66,19 @@ namespace LogManager {
 	/// 
 	/// </summary>
 	/// <returns>A logger for the security system</returns>
+	std::shared_ptr<spdlog::logger> request();
+
+	/// <summary>
+	/// 
+	/// Returns a logger for the security systems.
+	///  
+	/// Logs to the specified log directory -> access.log. It uses
+	/// the format: [log level] [YYYY-MM-DD HH:MM::SS] message. 
+	/// Has a maximum of 30 files, and rotates daily at midnight 
+	/// (localtime).
+	/// 
+	/// </summary>
+	/// <returns>A logger for the security system</returns>
 	std::shared_ptr<spdlog::logger> security();
 
 	/// <summary>

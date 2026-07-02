@@ -54,6 +54,22 @@ public:
 
 	/// <summary>
 	/// 
+	/// Gets the ipAddress of the request. 
+	/// 
+	/// </summary>
+	/// <returns>The ipAddress of the request</returns>
+	[[nodiscard]] const std::string& ipAddress() const;
+
+	/// <summary>
+	/// 
+	/// Gets the status of the response. 
+	/// 
+	/// </summary>
+	/// <returns>The status of the response</returns>
+	[[nodiscard]] int status() const noexcept;
+
+	/// <summary>
+	/// 
 	/// Gets a header of the context. 
 	/// Returns null if there is no header
 	/// with that name. 
