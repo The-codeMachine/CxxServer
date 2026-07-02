@@ -4,7 +4,10 @@
 
 Context::Context(const httplib::Request& req, httplib::Response& res,
 	Database* db, Auth::SessionManager& mng) : _request(req), _response(res),
-	_db(db), _manager(mng), _request_id(_next_id()) { }
+	_db(db), _manager(mng), _request_id(_next_id()) {
+	if (db == nullptr)
+		throw std::runtime_error("Database is null");
+}
 
 uint64_t Context::_next_id() {
 	static std::atomic<uint64_t> nextId = 1;

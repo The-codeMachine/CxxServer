@@ -27,6 +27,9 @@
 ///  - Getting the Request id
 ///  - Inserting/Getting a value from locals
 /// 
+/// When context constructs the session from the Cookie it 
+/// assumes there is a cookie called session_id. 
+/// 
 /// </summary>
 class Context {
 public:

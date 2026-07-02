@@ -1,5 +1,7 @@
 #include <WebServer.hpp>
 
+#include <Logger.hpp>
+
 #include <iostream>
 
 WebServer::WebServer(Database& db)
@@ -43,15 +45,29 @@ void WebServer::_execute(size_t index, Context& ctx, RouteHandler handler) {
 
 void WebServer::_handle_request(HttpMethod method, 
 	const httplib::Request& req, httplib::Response& res) {
-	Context ctx(req, res, &_db, _mng);
+	try {
+		Context ctx(req, res, &_db, _mng);
 
-	Route* route = _router.find(method, req.path);
-	if (!route) {
-		ctx.text(404, "Not found");
-		return;
+		Route* route = _router.find(method, req.path);
+		if (!route) {
+			ctx.text(404, "Not found");
+			return;
+		}
+
+		_execute(0, ctx, route->handler());
 	}
+	catch (const std::exception& e) {
+		LogManager::access()->error("An exception occurred in _handle_request: {}", e.what());
 
-	_execute(0, ctx, route->handler());
+		res.status = 500;
+		res.set_content("Internal Server Error", "text/plain");
+	}
+	catch (...) {
+		LogManager::access()->critical("There was an unknown exception in _handle_request");
+
+		res.status = 500;
+		res.set_content("Intertnal Server Error", "text/plain");
+	}
 }
 
 void WebServer::listen(const std::string& host, uint16_t port) {
@@ -111,6 +127,8 @@ Database& WebServer::db() {
 }
 
 void WebServer::testWebServer() {
+	std::cout << "WebServer test\n";
+
 	Database db("localhost", 5432, "test_admin_edusync", "c00l_p@$s", "edusynctestdb", 1);
 	WebServer srv(db);
 
@@ -166,4 +184,6 @@ void WebServer::testWebServer() {
 	*/
 
 	srv.listen("0.0.0.0", 8080);
+
+	std::cout << "WebServer test success\n";
 }
