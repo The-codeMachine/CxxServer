@@ -130,11 +130,7 @@ void Context::setHeader(const std::string& name, const std::string& body) {
 }
 
 void Context::setCookie(const CookieOptions& cookie) {
-	if (cookie.path() != _request.path || cookie.domain() != header("Host"))
-		return;
-	
-	std::string cookiesS;
-	cookiesS += cookie.name() + "=" + cookie.value();
+	std::string cookiesS = cookie.name() + "=" + cookie.value();
 
 	if (cookie.secure())
 		cookiesS += "; Secure";
@@ -160,8 +156,8 @@ void Context::setCookie(const CookieOptions& cookie) {
 
 	auto maxAge = cookie.maxAge();
 	if (maxAge.has_value())
-		cookiesS += "; MaxAge=" + maxAge.value().count();
-	
+		cookiesS += "; Max-Age=" + std::to_string(maxAge.value().count());
+
 	setHeader("Set-Cookie", cookiesS);
 }
 
@@ -195,7 +191,7 @@ void Context::destroySession() {
 
 	_manager.invalidateSession(_session->id());
 
-	clearCookie("session");
+	clearCookie(SESSION_COOKIE_NAME);
 	_session.reset();
 }
 

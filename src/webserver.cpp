@@ -66,7 +66,7 @@ void WebServer::_handle_request(HttpMethod method,
 		LogManager::access().critical("There was an unknown exception in _handle_request");
 
 		res.status = 500;
-		res.set_content("Intertnal Server Error", "text/plain");
+		res.set_content("Internal Server Error", "text/plain");
 	}
 }
 

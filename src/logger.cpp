@@ -65,11 +65,11 @@ namespace LogManager {
 
 		_loggers.resize(LOGGERS_SIZE);
 
-		_loggers[_to_index(LoggerType::ACCESS)]		= _create_daily_logger("access", logDirectory.string() + "access.log");
-		_loggers[_to_index(LoggerType::AUDIT)]		= _create_daily_logger("audit", logDirectory.string() + "audit.log");
-		_loggers[_to_index(LoggerType::DATABASE)]	= _create_daily_logger("database", logDirectory.string() + "database.log");
-		_loggers[_to_index(LoggerType::REQUEST)]	= _create_daily_logger("request", logDirectory.string() + "request.log");
-		_loggers[_to_index(LoggerType::ACCESS)]		= _create_daily_logger("security", logDirectory.string() + "security.log");
+		_loggers[_to_index(LoggerType::ACCESS)]		= _create_daily_logger("access", logDirectory/"access.log");
+		_loggers[_to_index(LoggerType::AUDIT)]		= _create_daily_logger("audit", logDirectory/"audit.log");
+		_loggers[_to_index(LoggerType::DATABASE)]	= _create_daily_logger("database", logDirectory/"database.log");
+		_loggers[_to_index(LoggerType::REQUEST)]	= _create_daily_logger("request", logDirectory/"request.log");
+		_loggers[_to_index(LoggerType::ACCESS)]		= _create_daily_logger("security", logDirectory/"security.log");
 
 		spdlog::flush_every(std::chrono::seconds(5));
 	}

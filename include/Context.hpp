@@ -7,6 +7,8 @@
 
 #include <unordered_map>
 
+constexpr const char* SESSION_COOKIE_NAME = "session_id";
+
 /// <summary>
 /// 
 /// This is the object passed through ever route handler,
@@ -327,8 +329,6 @@ private:
 
 	Database* _db = nullptr;
 	Auth::SessionManager& _manager;
-
-	std::unordered_map<std::string, std::string> _route_params;
 
 	std::shared_ptr<Auth::Session> _session;
 	bool _responded = false;
