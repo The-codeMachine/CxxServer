@@ -310,6 +310,16 @@ private:
 	/// <returns>An unordered_map organized by name value</returns>
 	[[nodiscard]] static std::unordered_map<std::string, std::string>
 		_parse_cookies(const std::string& cookies);
+
+	/// <summary>
+	/// 
+	/// Formats a cookie's options into a string that can be set
+	/// for the header inside the Context. 
+	/// 
+	/// </summary>
+	/// <param name="cookie"></param>
+	/// <returns>A string representing the cookie's options</returns>
+	static std::string _format_cookie(const CookieOptions& cookie);
 	
 	/// <summary>
 	/// 

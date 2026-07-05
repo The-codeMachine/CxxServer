@@ -35,6 +35,10 @@ namespace Auth {
 		_user_id(userId), _created_at(createdAt), _last_accessed(lastAccessed),
 		_expires_at(expiresAt), _valid(valid) {}
 
+	Session::~Session() {
+		OPENSSL_cleanse(_session_id.data(), _session_id.size());
+	}
+
 	const std::string& Session::id() const noexcept {
 		return _session_id;
 	}
@@ -74,7 +78,13 @@ namespace Auth {
 		OPENSSL_cleanse(_session_id.data(), _session_id.size());
 	}
 
-	SessionManager::SessionManager(Database& db) : _db(db) {}
+	SessionManager::SessionManager(Database& db) : _db(db) {
+		load();
+	}
+
+	SessionManager::~SessionManager() {
+		saveAll();
+	}
 
 	std::string SessionManager::_base64url_encode(const uint8_t* data, size_t length) {
 		static constexpr char alphabet[] =
@@ -153,13 +163,12 @@ namespace Auth {
 	}
 
 	void SessionManager::insertSession(const Session& session) {
-		std::cout << "id: " << "\n";
 		std::unique_lock lock(_mutex);
 
 		std::string id = session.id();
 		if (_sessions.find(id) != _sessions.end())
 			return;
-		std::cout << "inserting\n";
+
 		_sessions[id] = std::make_shared<Session>(session);
 	}
 

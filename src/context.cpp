@@ -39,6 +39,38 @@ std::unordered_map<std::string, std::string>
 	return out;
 }
 
+std::string Context::_format_cookie(const CookieOptions& cookie) {
+	std::string out = cookie.name() + "=" + cookie.value();
+
+	if (cookie.secure())
+		out += "; Secure";
+
+	if (cookie.httpOnly())
+		out += "; HttpOnly";
+
+	switch (cookie.sameSite()) {
+	case SameSite::None:
+		out += "; SameSite=None";
+		break;
+	case SameSite::Lax:
+		out += "; SameSite=Lax";
+		break;
+	case SameSite::Strict:
+		out += "; SameSite=Strict";
+		break;
+	}
+
+	auto expiration = cookie.expiresAt();
+	if (expiration.has_value())
+		out += "; Expires=" + Auth::formatToGMT(expiration.value());
+
+	auto maxAge = cookie.maxAge();
+	if (maxAge.has_value())
+		out += "; Max-Age=" + std::to_string(maxAge.value().count());
+
+	return out;
+}
+
 void Context::_set_content(int statusCode, const std::string& body, const std::string& content_type) {
 	if (_responded)
 		throw std::logic_error("Response has already been prepared");
@@ -130,35 +162,7 @@ void Context::setHeader(const std::string& name, const std::string& body) {
 }
 
 void Context::setCookie(const CookieOptions& cookie) {
-	std::string cookiesS = cookie.name() + "=" + cookie.value();
-
-	if (cookie.secure())
-		cookiesS += "; Secure";
-
-	if (cookie.httpOnly())
-		cookiesS += "; HttpOnly";
-
-	switch (cookie.sameSite()) {
-	case SameSite::None: 
-		cookiesS += "; SameSite=None";
-		break;
-	case SameSite::Lax:
-		cookiesS += "; SameSite=Lax";
-		break;
-	case SameSite::Strict:
-		cookiesS += "; SameSite=Strict";
-		break;
-	}
-
-	auto expiration = cookie.expiresAt();
-	if (expiration.has_value())
-		cookiesS += "; Expires=" + Auth::formatToGMT(expiration.value());
-
-	auto maxAge = cookie.maxAge();
-	if (maxAge.has_value())
-		cookiesS += "; Max-Age=" + std::to_string(maxAge.value().count());
-
-	setHeader("Set-Cookie", cookiesS);
+	setHeader("Set-Cookie", _format_cookie(cookie));
 }
 
 void Context::clearCookie(const std::string& name) {

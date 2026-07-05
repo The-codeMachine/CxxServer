@@ -56,16 +56,14 @@ namespace Auth {
         Session(Session&&) noexcept = default;
         Session& operator=(Session&&) noexcept = default;
 
-        ~Session() = default;
-
-        /// Unique session token.
+        ~Session();
 
         /// <summary>
         /// 
         /// Gets the unique token id. 
         /// 
         /// </summary>
-        /// <returns>The unique token</returns>
+        /// <returns>A reference to the unique token</returns>
         [[nodiscard]] const std::string& id() const noexcept;
 
         /// <summary>
@@ -185,7 +183,7 @@ namespace Auth {
         SessionManager(SessionManager&&) = delete;
         SessionManager& operator=(SessionManager&&) = delete;
 
-        ~SessionManager() = default;
+        ~SessionManager();
 
         // Session Creation
         
