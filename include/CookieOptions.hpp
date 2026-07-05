@@ -30,18 +30,25 @@ enum class SameSite {
 ///  - Name
 ///  - Value
 ///  - Domain
-///  - Secuyre
+///  - Secure
 ///  - Same Site policy
 ///  - Expiration date
 ///  - Max age
 ///  - Http only
 /// 
+/// Default constructor sets secure = true,
+/// http only = true, and same site = LAX.
+/// 
 /// </summary>
 class CookieOptions {
 public:
     CookieOptions(std::string name, std::string value)
-        : name_(std::move(name)),
-        value_(std::move(value)) {
+        : _name(std::move(name)),
+        _value(std::move(value)) {
+
+        _secure = true;
+        _http_only = true;
+        _same_site = SameSite::Lax;
     }
 
     /// <summary>
@@ -51,7 +58,7 @@ public:
     /// </summary>
     /// <returns>The name of the cookie</returns>
     [[nodiscard]] const std::string& name() const noexcept {
-        return name_;
+        return _name;
     }
 
     /// <summary>
@@ -61,7 +68,7 @@ public:
     /// </summary>
     /// <returns>The value of the cookie. </returns>
     [[nodiscard]] const std::string& value() const noexcept {
-        return value_;
+        return _value;
     }
 
     /// <summary>
@@ -71,7 +78,7 @@ public:
     /// </summary>
     /// <returns>The path of the cookie</returns>
     [[nodiscard]] std::string_view path() const noexcept {
-        return path_;
+        return _path;
     }
 
     /// <summary>
@@ -81,7 +88,7 @@ public:
     /// </summary>
     /// <returns>The domain of the cookie</returns>
     [[nodiscard]] std::string_view domain() const noexcept {
-        return domain_;
+        return _domain;
     }
 
     /// <summary>
@@ -91,7 +98,7 @@ public:
     /// </summary>
     /// <returns>The security of the cookie</returns>
     [[nodiscard]] bool secure() const noexcept {
-        return secure_;
+        return _secure;
     }
 
     /// <summary>
@@ -101,7 +108,7 @@ public:
     /// </summary>
     /// <returns>Whether the cookie is http only or not</returns>
     [[nodiscard]] bool httpOnly() const noexcept {
-        return httpOnly_;
+        return _http_only;
     }
 
     /// <summary>
@@ -111,7 +118,7 @@ public:
     /// </summary>
     /// <returns>The same site policy of the cookie</returns>
     [[nodiscard]] SameSite sameSite() const noexcept {
-        return sameSite_;
+        return _same_site;
     }
 
     /// <summary>
@@ -121,7 +128,7 @@ public:
     /// </summary>
     /// <returns>The expiration date of the cookie</returns>
     [[nodiscard]] const std::optional<Auth::TimePoint>& expiresAt() const noexcept {
-        return expiresAt_;
+        return _expires_at;
     }
 
     /// <summary>
@@ -131,7 +138,7 @@ public:
     /// </summary>
     /// <returns>The max age of the cookie</returns>
     [[nodiscard]] const std::optional<std::chrono::seconds>& maxAge() const noexcept {
-        return maxAge_;
+        return _max_age;
     }
 
     /// <summary>
@@ -142,7 +149,7 @@ public:
     /// <param name="path"></param>
     /// <returns>A reference to the object changed</returns>
     CookieOptions& setPath(std::string path) {
-        path_ = std::move(path);
+        _path = std::move(path);
         return *this;
     }
 
@@ -154,7 +161,7 @@ public:
     /// <param name="domain"></param>
     /// <returns>A reference to the object changed</returns>
     CookieOptions& setDomain(std::string domain) {
-        domain_ = std::move(domain);
+        _domain = std::move(domain);
         return *this;
     }
 
@@ -166,7 +173,7 @@ public:
     /// <param name="secure"></param>
     /// <returns>A reference to the object changed</returns>
     CookieOptions& setSecure(bool secure = true) noexcept {
-        secure_ = secure;
+        _secure = secure;
         return *this;
     }
 
@@ -178,7 +185,7 @@ public:
     /// <param name="httpOnly"></param>
     /// <returns>A reference to the object changed</returns>
     CookieOptions& setHttpOnly(bool httpOnly = true) noexcept {
-        httpOnly_ = httpOnly;
+        _http_only = httpOnly;
         return *this;
     }
 
@@ -190,7 +197,7 @@ public:
     /// <param name="sameSite"></param>
     /// <returns>A reference to the object changed</returns>
     CookieOptions& setSameSite(SameSite sameSite) noexcept {
-        sameSite_ = sameSite;
+        _same_site = sameSite;
         return *this;
     }
 
@@ -202,7 +209,7 @@ public:
     /// <param name="expiresAt"></param>
     /// <returns>A reference to the object changed</returns>
     CookieOptions& setExpiresAt(Auth::TimePoint expiresAt) noexcept {
-        expiresAt_ = expiresAt;
+        _expires_at = expiresAt;
         return *this;
     }
 
@@ -214,22 +221,22 @@ public:
     /// <param name="maxAge"></param>
     /// <returns>A reference to a cookie option with a max age</returns>
     CookieOptions& setMaxAge(std::chrono::seconds maxAge) noexcept {
-        maxAge_ = maxAge;
+        _max_age = maxAge;
         return *this;
     }
 
 private:
-    std::string name_;
-    std::string value_;
+    std::string _name;
+    std::string _value;
 
-    std::string path_ = "/";
-    std::string domain_;
+    std::string _path = "/";
+    std::string _domain;
 
-    bool secure_ = true;
-    bool httpOnly_ = true;
-    SameSite sameSite_ = SameSite::Lax;
+    bool _secure = true;
+    bool _http_only = true;
+    SameSite _same_site = SameSite::Lax;
 
-    std::optional<std::chrono::system_clock::time_point> expiresAt_;
-    std::optional<std::chrono::seconds> maxAge_;
+    std::optional<std::chrono::system_clock::time_point> _expires_at;
+    std::optional<std::chrono::seconds> _max_age;
 
 };
