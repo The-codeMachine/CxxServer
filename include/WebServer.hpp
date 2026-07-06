@@ -30,10 +30,6 @@ using Middleware = std::function<void(Context&, NextFunction)>;
 /// within Httplib. We are working on adding it, though.
 /// We encourage you to simply use the GET method instead.
 /// 
-/// To get the URL parameters from the Context please use
-/// Context::param to get it. It will function properly, 
-/// and is passed through the RouteHandler object. 
-/// 
 /// </summary>
 class WebServer {
 public:
@@ -67,22 +63,22 @@ public:
 	// Makes a new GET route
 	void get(const std::string& path, RouteHandler handler);
 
-	// Makes a new GET route
+	// Makes a new POST route
 	void post(const std::string& path, RouteHandler handler);
 
-	// Makes a new GET route
+	// Makes a new PUT route
 	void put(const std::string& path, RouteHandler handler);
 
-	// Makes a new GET route
+	// Makes a new PATCH route
 	void patch(const std::string& path, RouteHandler handler);
 
-	// Makes a new GET route
+	// Makes a new REMOVE route
 	void remove(const std::string& path, RouteHandler handler);
 
-	// Makes a new GET route
+	// Makes a new HEAD route
 	void head(const std::string& path, RouteHandler handler);
 
-	// Makes a new GET route
+	// Makes a new OPTIONS route
 	void options(const std::string& path, RouteHandler handler);
 
 	/// <summary>
