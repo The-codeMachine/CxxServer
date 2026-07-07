@@ -1,0 +1,11 @@
+# ninja log v7
+18	1244	8051352166249972	CMakeFiles/CxxServer.dir/src/logger.cpp.obj	40e6721c9a7758f6
+28	1863	8051352166349948	CMakeFiles/CxxServer.dir/src/session.cpp.obj	2e3a9de8bf7277d7
+15	1952	8051352166219947	CMakeFiles/CxxServer.dir/src/database.cpp.obj	3c8b037f2f8ced90
+34	3348	8051352166409946	CMakeFiles/CxxServer.dir/src/middleware/authentication.cpp.obj	97cadd47227011a6
+21	3398	8051352166279949	CMakeFiles/CxxServer.dir/src/route.cpp.obj	f9da93d3ced64c9
+11	3419	8051352166179948	CMakeFiles/CxxServer.dir/src/context.cpp.obj	353c72469ec87a0b
+24	3424	8051352166309950	CMakeFiles/CxxServer.dir/src/router.cpp.obj	456ccc07e60d7dff
+38	3469	8051352166449948	CMakeFiles/CxxServer.dir/src/middleware/requestlogging.cpp.obj	4eaa856574298d2d
+31	3652	8051352166379949	CMakeFiles/CxxServer.dir/src/webserver.cpp.obj	3cfb72f59463c7f5
+3652	3939	8051352202587796	CxxServer.lib	3f994b341d5b55d4
