@@ -9,6 +9,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 add_library(CxxServer STATIC)
 
 target_sources(CxxServer
@@ -49,4 +51,10 @@ if (WIN32)
             _WIN32_WINNT=0x0A00
             WINVER=0x0A00
     )
+endif()
+
+option(CXXSERVER_BUILD_TESTS "Build tests" ON)
+
+if (CXXSERVER_BUILD_TESTS)
+    add_subdirectory(tests)
 endif()
