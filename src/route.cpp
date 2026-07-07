@@ -1,8 +1,5 @@
 #include <Router.hpp>
 
-#include <iostream>
-#include <cassert>
-
 Route::Route(HttpMethod method, const std::string& pattern, RouteHandler handler) :
 	_method(method), _pattern(pattern), _handler(std::move(handler)),
 	_segments(_split_path(_pattern)), _specificity(_calculate_specificity(_segments)) {
@@ -151,51 +148,4 @@ bool Route::matches(const std::string& requestPath,
 
 void Route::execute(Context& context) const {
 	_handler(context);
-}
-
-void Route::testRoute() {
-	std::cout << "Route test\n";
-	
-	{
-		std::cout << "Route Constructor test\n";
-
-		Route route(HttpMethod::Get, "/user/:id", [](Context&) {});
-
-		assert(route.method() == HttpMethod::Get);
-		assert(route.pattern() == "/user/:id");
-
-		std::cout << "Route Constructor test success\n";
-	}
-
-	{
-		std::cout << "Route Matches test\n";
-
-		Route route(HttpMethod::Get, "/user/:id/cool_student/:cool_variable", [](Context&) {});
-		std::unordered_map<std::string, std::string> params;
-		std::cout << "Route matches: " << route.matches("/user/2/cool_student/very_good_name", params) << "\n";
-
-		std::cout << "Route param 1 (id): " << params["id"] << "\n";
-		std::cout << "Route param 2 (cool_variable): " << params["cool_variable"] << "\n";
-
-		params.clear();
-		std::cout << "Route does not match: " << route.matches("/user/2/cool_student/45667/profile", params);
-
-		std::cout << "Route Matches test success\n";
-	}
-
-	{
-		std::cout << "Route Specificity test\n";
-
-		Route r(HttpMethod::Get, "/user/:id/cool_student/:cool_variable", [](Context&) {});
-		std::cout << "Route (\"/user/:id/cool_student/:cool_variable\") specificity: " << r.specificity() << "\n";
-		assert(r.specificity() == 2121000);
-
-		Route route(HttpMethod::Get, "/user/cool_student/:cool_variable/:id", [](Context&) {});
-		std::cout << "Route (\"/user/cool_student/:cool_variable/:id\") specificity: " << route.specificity() << "\n";
-		assert(route.specificity() == 2211000);
-
-		std::cout << "Route Specificity test success\n";
-	}
-
-	std::cout << "Route test success\n";
 }

@@ -1,9 +1,9 @@
 #include <Database.hpp>
 
+#include <cassert>
 #include <iostream>
 
 int main() {
-
     std::cout << "Database test\n";
 
     try {
@@ -11,7 +11,7 @@ int main() {
 
         Database db("localhost", 5432, "test_admin_edusync", "c00l_p@$s", "edusynctestdb", 1);
 
-        std::cout << "Health check: " << db.healthCheck() << "\n";
+        assert(db.healthCheck());
 
         db.execute(R"(
                 CREATE TABLE IF NOT EXISTS test_users (
@@ -21,7 +21,7 @@ int main() {
                     is_active BOOLEAN DEFAULT TRUE,
                     metadata JSONB,
                     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-                );
+                )
             )");
 
         db.execute("INSERT INTO test_users (name, email, is_active, metadata) VALUES ($1, $2, $3, $4)",
@@ -32,19 +32,21 @@ int main() {
 
         DBResult r = db.query("SELECT * FROM test_users LIMIT 5");
 
-        std::cout << "Alice: \n";
+        // Alice
 
-        std::cout << "Id: " << r[0][0] << "\n";
-        std::cout << "Name: " << r[0][1] << "\n";
-        std::cout << "Email: " << r[0][2] << "\n";
-        std::cout << "Is active: " << r[0][3] << "\n";
+        assert(r[0][0] == "1");
+        assert(r[0][1] == "alice_test");
+        assert(r[0][2] == "alice@example.com");
+        assert(r[0][3] == "t");
+
+        // Bob
+
+        assert(r[1][0] == "2");
+        assert(r[1][1] == "bob_test");
+        assert(r[1][2] == "bob@example.com");
+        assert(r[1][3] == "f");
 
         std::cout << "Bob: \n";
-
-        std::cout << "Id: " << r[1][0] << "\n";
-        std::cout << "Name: " << r[1][1] << "\n";
-        std::cout << "Email: " << r[1][2] << "\n";
-        std::cout << "Is active: " << r[1][3] << "\n";
 
         db.execute("DELETE FROM test_users WHERE id = $1", r[0].get<int>(0));
         db.execute("DELETE FROM test_users WHERE id = $1", r[1].get<int>(0));
@@ -140,4 +142,6 @@ int main() {
     catch (...) {
         std::cerr << "Error occurred\n";
     }
+
+    std::cout << "Database test success\n";
 }

@@ -116,13 +116,6 @@ public:
 	/// <returns>The database reference</returns>
 	[[nodiscard]] Database& db();
 
-	/// <summary>
-	/// 
-	/// Very basic test of the webserver
-	/// 
-	/// </summary>
-	static void testWebServer();
-
 private:
 	/// <summary>
 	/// 

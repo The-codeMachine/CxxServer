@@ -48,13 +48,6 @@ public:
     /// <returns>A pointer to a route</returns>
     [[nodiscard]] Route* find(HttpMethod method, const std::string& path);
 
-    /// <summary>
-    /// 
-    /// Tests the router (very basic)
-    /// 
-    /// </summary>
-    static void testRouter();
-
 private:      
 
     /// <summary>

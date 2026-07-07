@@ -81,11 +81,4 @@ namespace LogManager {
 	/// <returns>A logger for the security system</returns>
 	spdlog::logger& security();
 
-	/// <summary>
-	/// 
-	/// A basic test of the logger. 
-	/// 
-	/// </summary>
-	void testLogger();
-
 } // namespace LogManager

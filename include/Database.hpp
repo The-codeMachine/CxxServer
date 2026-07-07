@@ -292,14 +292,6 @@ public:
 	/// <returns>True if the connection is good</returns>
 	bool healthCheck() const;
 
-	/// <summary>
-	/// 
-	/// Tests the database to ensure it works properly, 
-	/// and gives the expected performance. 
-	/// 
-	/// </summary>
-	static void testDB();
-
 private:
 	class Task {
 	public:

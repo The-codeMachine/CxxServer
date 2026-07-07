@@ -10,6 +10,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+set(CMAKE_TOOLCHAIN_FILE "D:/vcpkg/scripts/buildsystems/vcpkg.cmake" CACHE STRING "vcpkg toolchain")
+set(VCPKG_TARGET_TRIPLET "x64-windows-static" CACHE STRING "vcpkg triplet")
 
 add_library(CxxServer STATIC)
 
@@ -52,6 +54,8 @@ if (WIN32)
             WINVER=0x0A00
     )
 endif()
+
+enable_testing()
 
 option(CXXSERVER_BUILD_TESTS "Build tests" ON)
 

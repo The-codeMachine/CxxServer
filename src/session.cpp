@@ -301,23 +301,13 @@ namespace Auth {
 			"FROM sessions;");
 
 		size_t size = res.size();
-		std::cout << size << "\n\n";
 		for (size_t i = 0; i < size; ++i) {
-			std::cout << i << "\n";
-			
 			DBRow r = res[i];
 
 			// converts the session creation and expiration dates into TimePoints from uint64_t
 			TimePoint tC = std::chrono::system_clock::time_point(std::chrono::seconds(r.get<uint64_t>(4)));
 			TimePoint tL = std::chrono::system_clock::time_point(std::chrono::seconds(r.get<uint64_t>(5)));
 			TimePoint tE = std::chrono::system_clock::time_point(std::chrono::seconds(r.get<uint64_t>(6)));
-
-			std::cout << r.get<std::string>(1) << "\n";
-			std::cout << r.get<uint64_t>(2) << "\n";
-			std::cout << tC << "\n";
-			std::cout << tL << "\n";
-			std::cout << tE << "\n";
-			std::cout << r.get<bool>(3) << "\n";
 
 			Session session(r.get<std::string>(1), r.get<uint64_t>(2), tC, tL, tE, r.get<bool>(3));
 			insertSession(session);
@@ -344,37 +334,6 @@ namespace Auth {
 		for (auto it : _sessions) {
 			save(*it.second);
 		}
-	}
-
-	void SessionManager::testSessions() {
-		std::cout << "Session test\n";
-
-		try {
-			Database db("localhost", 5432, "test_admin_edusync", "c00l_p@$s", "edusynctestdb", 1);
-			SessionManager mng(db);
-
-			auto id = mng.createSession(1);
-			auto session = mng.authenticate(id);
-
-			std::cout << "Session id: " << id << "\n";
-			std::cout << "Session user_id: " << std::to_string(session->userId()) << "\n\n";
-
-			mng.saveAll();
-			mng.clear();
-
-			std::cout << "Cleared sessions\n\n";
-
-			mng.load();
-
-			auto s = mng.authenticate(id);
-			std::cout << "Loaded Session id: " << id << "\n";
-			std::cout << "Loaded Session user_id: " << std::to_string(session->userId()) << "\n";
-		}
-		catch (const std::exception& e) {
-			std::cout << "Error occurred: " << e.what() << "\n";
-		}
-
-		std::cout << "Session test success\n";
 	}
 
 } // namespace Auth

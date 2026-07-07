@@ -4,7 +4,6 @@
 #include <spdlog/sinks/daily_file_sink.h>
 #include <spdlog/spdlog.h>
 
-#include <iostream>
 #include <vector>
 #include <filesystem>
 
@@ -92,19 +91,6 @@ namespace LogManager {
 
 	spdlog::logger& security() {
 		return *_loggers[_to_index(LoggerType::SECURITY)];
-	}
-
-	void testLogger() {
-		std::cout << "Logger test\n";
-
-		initialize("logs/");
-
-		auto logger = audit();
-		logger.info("This is a test log");
-		logger.info("This is some test arguments: {}, {}, {}, {}", 55, 1404, 
-			"there is this really hot, and beautiful, and pretty, and amazing girl IK", 'a');
-
-		std::cout << "Logger test success\n";
 	}
 
 } // namespace LogManager

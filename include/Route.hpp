@@ -88,13 +88,6 @@ public:
     /// <param name="context"></param>
     void execute(Context& context) const;
 
-    /// <summary>
-    /// 
-    /// Tests the route function to ensure it works properly
-    /// 
-    /// </summary>
-    static void testRoute();
-
 private:
     /// <summary>
     /// 
