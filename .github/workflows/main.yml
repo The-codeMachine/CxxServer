@@ -21,7 +21,7 @@ jobs:
 
     - name: Install PostgreSQL
       run: |
-        choco install postgresql15 --params '/Password:c00l_p@$s' -y
+        choco install postgresql15 --params '/Password:P@ssw0rd /InstallService' -y
 
     - name: Wait for PostgreSQL service to start
       run: |
@@ -55,7 +55,7 @@ jobs:
     - name: Create test database and user
       run: |
         $pgPath = "C:\Program Files\PostgreSQL\15\bin"
-        $env:PGPASSWORD = "c00l_p@$s"
+        $env:PGPASSWORD = "P@ssw0rd"
         
         & "$pgPath\psql.exe" -h localhost -U postgres -c "CREATE USER test_admin_edusync WITH PASSWORD 'c00l_p@$s';" 2>&1
         & "$pgPath\psql.exe" -h localhost -U postgres -c "CREATE DATABASE edusynctestdb OWNER test_admin_edusync;" 2>&1
