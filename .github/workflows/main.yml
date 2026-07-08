@@ -22,15 +22,44 @@ jobs:
     - name: Install PostgreSQL
       run: |
         choco install postgresql15 --params '/Password:c00l_p@$s' -y
-        # Wait for PostgreSQL service to start
+
+    - name: Wait for PostgreSQL service to start
+      run: |
+        $maxRetries = 30
+        $retryCount = 0
+        $serviceRunning = $false
+        
+        while ($retryCount -lt $maxRetries -and -not $serviceRunning) {
+          try {
+            $service = Get-Service -Name "postgresql-x64-15" -ErrorAction SilentlyContinue
+            if ($service -and $service.Status -eq 'Running') {
+              $serviceRunning = $true
+              Write-Host "PostgreSQL service is running"
+            } else {
+              Write-Host "Waiting for PostgreSQL service... (attempt $($retryCount + 1)/$maxRetries)"
+              Start-Sleep -Seconds 2
+            }
+          } catch {
+            Write-Host "Service check attempt $($retryCount + 1) failed, retrying..."
+            Start-Sleep -Seconds 2
+          }
+          $retryCount++
+        }
+        
+        if (-not $serviceRunning) {
+          throw "PostgreSQL service failed to start after $maxRetries attempts"
+        }
+        
         Start-Sleep -Seconds 5
 
     - name: Create test database and user
       run: |
         $pgPath = "C:\Program Files\PostgreSQL\15\bin"
-        & "$pgPath\psql.exe" -U postgres -c "CREATE USER test_admin_edusync WITH PASSWORD 'c00l_p@$s';"
-        & "$pgPath\psql.exe" -U postgres -c "CREATE DATABASE edusynctestdb OWNER test_admin_edusync;"
-        & "$pgPath\psql.exe" -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE edusynctestdb TO test_admin_edusync;"
+        $env:PGPASSWORD = "c00l_p@$s"
+        
+        & "$pgPath\psql.exe" -h localhost -U postgres -c "CREATE USER test_admin_edusync WITH PASSWORD 'c00l_p@$s';" 2>&1
+        & "$pgPath\psql.exe" -h localhost -U postgres -c "CREATE DATABASE edusynctestdb OWNER test_admin_edusync;" 2>&1
+        & "$pgPath\psql.exe" -h localhost -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE edusynctestdb TO test_admin_edusync;" 2>&1
 
     - name: Generate CMake cache with preset
       run: cmake --preset default
