@@ -9,21 +9,6 @@ on:
 jobs:
   build-and-test:
     runs-on: windows-latest
-    
-    services:
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_USER: test_admin_edusync
-          POSTGRES_PASSWORD: c00l_p@$s
-          POSTGRES_DB: edusynctestdb
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
 
     steps:
     - uses: actions/checkout@v4
@@ -33,6 +18,19 @@ jobs:
 
     - name: Install CMake
       uses: lukka/get-cmake@latest
+
+    - name: Install PostgreSQL
+      run: |
+        choco install postgresql15 --params '/Password:c00l_p@$s' -y
+        # Wait for PostgreSQL service to start
+        Start-Sleep -Seconds 5
+
+    - name: Create test database and user
+      run: |
+        $pgPath = "C:\Program Files\PostgreSQL\15\bin"
+        & "$pgPath\psql.exe" -U postgres -c "CREATE USER test_admin_edusync WITH PASSWORD 'c00l_p@$s';"
+        & "$pgPath\psql.exe" -U postgres -c "CREATE DATABASE edusynctestdb OWNER test_admin_edusync;"
+        & "$pgPath\psql.exe" -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE edusynctestdb TO test_admin_edusync;"
 
     - name: Generate CMake cache with preset
       run: cmake --preset default
