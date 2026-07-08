@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"D:/Developer/Projects/CxxServer/build/cmake_install.cmake",
-		"D:/Developer/Projects/CxxServer/build/tests/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

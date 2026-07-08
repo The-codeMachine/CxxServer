@@ -364,3 +364,6 @@ FodyWeavers.xsd
 
 # Build directory
 build/
+
+# Testing directory
+Testing/
