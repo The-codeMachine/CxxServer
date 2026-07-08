@@ -32,7 +32,7 @@ jobs:
     - name: Install vcpkg dependencies
       run: |
         $vcpkgRoot = "${{ runner.workspace }}\vcpkg"
-        & "$vcpkgRoot\vcpkg.exe" install spdlog:x64-windows-static openssl:x64-windows-static --recurse
+        & "$vcpkgRoot\vcpkg.exe" install spdlog:x64-windows-static openssl:x64-windows-static nlohmann-json:x64-windows-static libpqxx:64x-windows-static cpp-httplib --recurse
 
     - name: Install PostgreSQL
       run: |
