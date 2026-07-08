@@ -29,6 +29,11 @@ jobs:
         cd vcpkg
         .\bootstrap-vcpkg.bat
 
+    - name: Install vcpkg dependencies
+      run: |
+        $vcpkgRoot = "${{ runner.workspace }}\vcpkg"
+        & "$vcpkgRoot\vcpkg.exe" install spdlog:x64-windows-static --recurse
+
     - name: Install PostgreSQL
       run: |
         choco install postgresql15 --params '/Password:P@ssw0rd /InstallService' -y
