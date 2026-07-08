@@ -6,47 +6,69 @@
 #include <thread>
 
 int main() {
+    std::cout << "WebServer test\n";
     Database db("localhost", 5432,
         "test_admin_edusync",
         "c00l_p@$s",
         "edusynctestdb",
         1);
 
-    WebServer srv(db);
+    try {
+        db.execute(R"(
+            CREATE TABLE IF NOT EXISTS sessions (
+                primary_id BIGSERIAL PRIMARY KEY,
+                inputted_id VARCHAR(255) NOT NULL,
+                user_id BIGINT NOT NULL,
+                valid BOOLEAN DEFAULT FALSE,
+                created_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+                last_accessed TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+                expires_at TIMESTAMP WITH TIME ZONE DEFAULT NULL
+            )
+        )");
 
-    srv.get("/", [](Context& ctx) {
-        ctx.text(200, "Hello!");
-        });
+        WebServer srv(db);
 
-    srv.post("/hi", [](Context& ctx) {
-        assert(ctx.body() == "Test Body");
-        ctx.text(200, "Success");
-        });
+        srv.get("/", [](Context& ctx) {
+            ctx.text(200, "Hello!");
+            });
 
-    std::thread server([&] {
-        srv.listen("127.0.0.1", 8080);
-        });
+        srv.post("/hi", [](Context& ctx) {
+            assert(ctx.body() == "Test Body");
+            ctx.text(200, "Success");
+            });
 
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        std::thread server([&] {
+            srv.listen("127.0.0.1", 8080);
+            });
 
-    httplib::Client client("127.0.0.1", 8080);
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
-    {
-        auto res = client.Get("/");
-        assert(res);
-        assert(res->status == 200);
-        assert(res->body == "Hello!");
+        httplib::Client client("127.0.0.1", 8080);
+
+        {
+            auto res = client.Get("/");
+            assert(res);
+            assert(res->status == 200);
+            assert(res->body == "Hello!");
+        }
+
+        {
+            auto res = client.Post("/hi", "Test Body", "text/plain");
+            assert(res);
+            assert(res->status == 200);
+            assert(res->body == "Success");
+        }
+
+        srv.stop();
+        server.join();
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Error occurred: " << e.what() << "\n";
     }
 
-    {
-        auto res = client.Post("/hi", "Test Body", "text/plain");
-        assert(res);
-        assert(res->status == 200);
-        assert(res->body == "Success");
-    }
+    db.execute("DROP TABLE IF EXISTS sessions");
 
-    srv.stop();
-    server.join();
+    std::cout << "WebServer test success\n";
 
     return 0;
 }

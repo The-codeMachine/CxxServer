@@ -34,6 +34,7 @@ using Middleware = std::function<void(Context&, NextFunction)>;
 class WebServer {
 public:
 	explicit WebServer(Database& db);
+	~WebServer();
 
 	/// <summary>
 	/// 
@@ -147,6 +148,6 @@ private:
 	std::vector<Middleware> _middleware;
 
 	Router _router;
-	Auth::SessionManager _mng;
 	Database& _db;
+	Auth::SessionManager _mng;
 };

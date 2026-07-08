@@ -83,7 +83,20 @@ namespace Auth {
 	}
 
 	SessionManager::~SessionManager() {
-		saveAll();
+		// Destructor must not throw. saveAll() may throw if the database
+		// is unavailable or an error occurs; swallow exceptions here to
+		// avoid std::terminate during stack unwinding.
+		try {
+			saveAll();
+		}
+		catch (const std::exception& e) {
+			// Best-effort logging if available; avoid throwing from destructor.
+			// std::cerr used as a fallback to avoid depending on logger state.
+			std::cerr << "SessionManager::~SessionManager: saveAll failed: " << e.what() << "\n";
+		}
+		catch (...) {
+			std::cerr << "SessionManager::~SessionManager: unknown error during saveAll()\n";
+		}
 	}
 
 	std::string SessionManager::_base64url_encode(const uint8_t* data, size_t length) {

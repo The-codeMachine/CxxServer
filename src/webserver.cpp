@@ -2,7 +2,8 @@
 
 #include <Logger.hpp>
 
-#include <iostream>
+#include <thread>
+#include <chrono>
 
 WebServer::WebServer(Database& db)
     : _db(db), _mng(_db) {
@@ -30,6 +31,21 @@ WebServer::WebServer(Database& db)
 	_srv.Options(R"(.*)", [this](const httplib::Request& req, httplib::Response& res) {
 		_handle_request(HttpMethod::Options, req, res);
 	});
+}
+
+WebServer::~WebServer() {
+	// Ensure server is not running before destruction. _srv is a member; stopping it here
+	// prevents callbacks from running after other members have been destroyed.
+	try {
+		if (_srv.is_running()) {
+			_srv.stop();
+			// Give the server a short moment to unwind any running handlers.
+			std::this_thread::sleep_for(std::chrono::milliseconds(50));
+		}
+	}
+	catch (...) {
+		// Suppress all exceptions in destructor
+	}
 }
 
 void WebServer::_execute(size_t index, Context& ctx, RouteHandler handler) {
