@@ -1,0 +1,52 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ master, develop ]
+  pull_request:
+    branches: [ master, develop ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: test_admin_edusync
+          POSTGRES_PASSWORD: c00l_p@$s
+          POSTGRES_DB: edusynctestdb
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup MSVC
+      uses: microsoft/setup-msbuild@v1.1
+
+    - name: Install CMake
+      uses: lukka/get-cmake@latest
+
+    - name: Generate CMake cache with preset
+      run: cmake --preset default
+
+    - name: Build project
+      run: cmake --build build
+
+    - name: Run CTests
+      run: |
+        cd build
+        ctest --output-on-failure
+      env:
+        PGHOST: localhost
+        PGPORT: 5432
+        PGUSER: test_admin_edusync
+        PGPASSWORD: c00l_p@$s
+        PGDATABASE: edusynctestdb
