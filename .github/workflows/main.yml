@@ -12,12 +12,23 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        submodules: recursive
 
     - name: Setup MSVC
       uses: microsoft/setup-msbuild@v1.1
 
     - name: Install CMake
       uses: lukka/get-cmake@latest
+
+    - name: Install Ninja
+      run: choco install ninja -y
+
+    - name: Setup vcpkg
+      uses: lukka/run-vcpkg@v11
+      with:
+        vcpkgDirectory: '${{ runner.workspace }}/vcpkg'
+        vcpkgGitCommitId: '2024.01.12'
 
     - name: Install PostgreSQL
       run: |
@@ -63,6 +74,8 @@ jobs:
 
     - name: Generate CMake cache with preset
       run: cmake --preset default
+      env:
+        VCPKG_ROOT: ${{ runner.workspace }}/vcpkg
 
     - name: Build project
       run: cmake --build build
