@@ -9,7 +9,9 @@ on:
 jobs:
   build-and-test:
     runs-on: windows-latest
-
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}\vcpkg
+      
     steps:
     - uses: actions/checkout@v4
 
@@ -23,17 +25,20 @@ jobs:
       run: choco install ninja -y
 
     - name: Install vcpkg
+      shell: pwsh
       run: |
-        cd ${{ runner.workspace }}
-        git clone https://github.com/Microsoft/vcpkg.git
-        cd vcpkg
+        cd $env:RUNNER_WORKSPACE
+        if (-Not (Test-Path $env:VCPKG_ROOT)) {
+          git clone https://github.com/Microsoft/vcpkg.git $env:VCPKG_ROOT
+        }
+        cd $env:VCPKG_ROOT
         .\bootstrap-vcpkg.bat
 
     - name: Install vcpkg dependencies
+      shell: pwsh
       run: |
-        $vcpkgRoot = "${{ runner.workspace }}\vcpkg"
-        & "$vcpkgRoot\vcpkg.exe" install spdlog:x64-windows-static openssl:x64-windows-static nlohmann-json:x64-windows-static libpqxx:x64-windows-static cpp-httplib --recurse
-
+        & "$env:VCPKG_ROOT\vcpkg.exe" install spdlog:x64-windows-static openssl:x64-windows-static nlohmann-json:x64-windows-static libpqxx:x64-windows-static cpp-httplib --recurse
+        
     - name: Install PostgreSQL
       run: |
         choco install postgresql15 --params '/Password:P@ssw0rd /InstallService' -y
@@ -79,7 +84,7 @@ jobs:
     - name: Configure, build and test with MSVC (Ninja)
       shell: cmd
       run: |
-        REM find Visual Studio installation path using vswhere
+        REM locate Visual Studio
         "%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath > vs_path.txt
         for /f "delims=" %%i in (vs_path.txt) do set "VSINSTALL=%%i"
         if not defined VSINSTALL (
@@ -87,20 +92,24 @@ jobs:
           exit /b 1
         )
 
-        REM call the VS developer command environment for x64
+        REM enable MSVC toolchain for this shell
         call "%VSINSTALL%\Common7\Tools\VsDevCmd.bat" -arch=amd64
 
-        REM Now configure (cmake preset uses Ninja so it will pick up MSVC from environment)
-        cmake --preset default
+        REM optional: show where vcpkg is and what is installed (debug)
+        echo VCPKG_ROOT=%VCPKG_ROOT%
+        "%VCPKG_ROOT%\vcpkg.exe" list
 
-        REM Build using the selected config (Ninja + MSVC)
-        cmake --build build --config Debug -- /m
+        REM remove stale build dir to avoid cached wrong settings
+        if exist build rmdir /s /q build
 
-        REM Run tests (ctest needs the same config)
+        REM configure: explicitly pass vcpkg toolchain so find_package loves spdlog
+        cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="%VCPKG_ROOT%\scripts\buildsystems\vcpkg.cmake" -DVCPKG_TARGET_TRIPLET="x64-windows-static" -DCMAKE_BUILD_TYPE=Debug
+
+        REM build and test
+        cmake --build build -- -j
         cd build
-        ctest -C Debug --output-on-failure
+        ctest --output-on-failure
       env:
-        VCPKG_ROOT: ${{ runner.workspace }}\vcpkg
         PGHOST: localhost
         PGPORT: 5432
         PGUSER: test_admin_edusync
