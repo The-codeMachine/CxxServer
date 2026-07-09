@@ -76,19 +76,31 @@ jobs:
         & "$pgPath\psql.exe" -h localhost -U postgres -c "CREATE DATABASE edusynctestdb OWNER test_admin_edusync;" 2>&1
         & "$pgPath\psql.exe" -h localhost -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE edusynctestdb TO test_admin_edusync;" 2>&1
 
-    - name: Generate CMake cache with preset
-      run: cmake --preset default
+    -     - name: Configure, build and test with MSVC (Ninja)
+      shell: cmd
+      run: |
+        REM find Visual Studio installation path using vswhere
+        "%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath > vs_path.txt
+        for /f "delims=" %%i in (vs_path.txt) do set "VSINSTALL=%%i"
+        if not defined VSINSTALL (
+          echo "Visual Studio not found via vswhere"
+          exit /b 1
+        )
+
+        REM call the VS developer command environment for x64
+        call "%VSINSTALL%\Common7\Tools\VsDevCmd.bat" -arch=amd64
+
+        REM Now configure (cmake preset uses Ninja so it will pick up MSVC from environment)
+        cmake --preset default
+
+        REM Build using the selected config (Ninja + MSVC)
+        cmake --build build --config Debug -- /m
+
+        REM Run tests (ctest needs the same config)
+        cd build
+        ctest -C Debug --output-on-failure
       env:
         VCPKG_ROOT: ${{ runner.workspace }}\vcpkg
-
-    - name: Build project
-      run: cmake --build build
-
-    - name: Run CTests
-      run: |
-        cd build
-        ctest --output-on-failure
-      env:
         PGHOST: localhost
         PGPORT: 5432
         PGUSER: test_admin_edusync
